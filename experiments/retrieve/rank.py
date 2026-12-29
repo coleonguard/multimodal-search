@@ -32,7 +32,7 @@ def top(spans, scores, gap=0.0):
     return p
 
 
-def nolan(frames, query, stride_s=1, fps=4, width_s=5, gap=0):
+def fixed_windows(frames, query, stride_s=1, fps=4, width_s=5, gap=0):
     """Independent frame vectors → fixed windows → cosine of their mean."""
     if (
         fps <= 0

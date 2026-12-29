@@ -1,37 +1,39 @@
 # Video moment retrieval
 
+## Top-3 hit rate rose from 61.8% to 97.1%
+
+**The right moment appeared in the top three for 33 of 34 queries, up from 21 of 34 (+35.3 percentage points).** Keeping the first result and spacing preview midpoints at least four seconds apart recovered 12 misses without losing a hit.
+
+We tested 34 held-out queries across 11 Charades-STA videos. Each search ran within the correct video. A hit means a result’s midpoint fell inside the labeled moment. The reconstructed EmbeddingGemma 2 baseline averages five seconds of frames and advances one second at a time.
+
+The alternatives covered 13.6 seconds of distinct footage on average, up from 8.2. A five-second step already found all 34 moments in the baseline’s top three. The deployed step is unknown.
+
 [Paired scorecard](scorecard.png) · [Backup choices](shortlist.png) · [Timing accuracy](timing.png) · [Examples](timelines.png) · [Metrics CSV](metrics.csv) · [Paired intervals and subgroups](results.json) · [Calibration lock](lock.json)
-
-## Question
-
-When the editor asks for an action, can the index return the right interval in one result? If the agent can inspect two backups, how often do those alternatives rescue it? We isolated the visual search stage by giving each request its correct source video. The full editor also has to select a file, handle absent or repeated actions and decide where to cut.
-
-**Keep Nolan’s first result while testing better backups.** With a one-second step, four-second spacing between proposed midpoints raised top-three hits from 21 to 33 of 34. A five-second step already found all 34 in its top three. The actual step in the deployed worker is unknown. Spaced backups cover more footage and leave first-answer timing untouched.
 
 ![Direct and larger-panel retrieval accuracy with timing errors](scorecard.png)
 
 ## Results on the same 34 queries
 
-| Method | First hit | Top-three hit | Span hit | Mean error | P95 error | Both edges ≤ 1 s |
+| Method | **Top-3 hit rate** | First hit | Span hit | Mean error | P95 error | Both edges ≤ 1 s |
 |---|---:|---:|---:|---:|---:|---:|
-| Nolan, 1 s step | 16 | 21 | 9 | 6,924 ms | 15,115 ms | 0 |
-| Nolan, 1 s step with spaced backups | 16 | 33 | 9 | 6,924 ms | 15,115 ms | 0 |
-| Nolan, 5 s step | 17 | 34 | 3 | 6,787 ms | 16,255 ms | 1 |
-| Earlier CLIP query model | 22 | — | 16 | 4,375 ms | 13,925 ms | 0 |
-| Gemma frames, multi-scale with text prior | 13 | 29 | 9 | 5,969 ms | 14,408 ms | 1 |
-| Gemma matched frames, two-second blocks | 15 | 30 | 11 | 6,144 ms | 14,408 ms | 1 |
-| Gemma joint video, two-second blocks | 15 | 33 | 10 | 6,282 ms | 14,408 ms | 2 |
-| InternVideo2, five-second pooling | 23 | 26 | 15 | 5,229 ms | 15,600 ms | 1 |
-| InternVideo2, multi-scale with text prior | 21 | 32 | 19 | 4,109 ms | 13,600 ms | 2 |
-| InternVideo2, learned ranker | 23 | 32 | 19 | 4,132 ms | 13,730 ms | 5 |
+| Baseline · 1 s step | **61.8% (21/34)** | 16/34 | 9/34 | 6,924 ms | 15,115 ms | 0/34 |
+| **Spaced alternatives · 1 s step** | **97.1% (33/34)** | 16/34 | 9/34 | 6,924 ms | 15,115 ms | 0/34 |
+| Baseline · 5 s step | 100.0% (34/34) | 17/34 | 3/34 | 6,787 ms | 16,255 ms | 1/34 |
+| Earlier CLIP query model | — | 22/34 | 16/34 | 4,375 ms | 13,925 ms | 0/34 |
+| Gemma multi-scale with text prior | 85.3% (29/34) | 13/34 | 9/34 | 5,969 ms | 14,408 ms | 1/34 |
+| Gemma matched frames | 88.2% (30/34) | 15/34 | 11/34 | 6,144 ms | 14,408 ms | 1/34 |
+| Gemma joint video | 97.1% (33/34) | 15/34 | 10/34 | 6,282 ms | 14,408 ms | 2/34 |
+| InternVideo2 with five-second pooling | 76.5% (26/34) | 23/34 | 15/34 | 5,229 ms | 15,600 ms | 1/34 |
+| InternVideo2 with text prior | 94.1% (32/34) | 21/34 | 19/34 | 4,109 ms | 13,600 ms | 2/34 |
+| InternVideo2 with learned ranker | 94.1% (32/34) | 23/34 | 19/34 | 4,132 ms | 13,730 ms | 5/34 |
 
-Accuracy columns are counts. We processed all 1,041 Gemma frames, 133 joint blocks and 34 queries across 11 videos from 11 participants. All direct videos passed both duplicate checks. A 250 ms stride found 20 top-three hits and removing the query prefix found 21. These sensitivity runs are in the [CSV](metrics.csv).
+Only the top-3 column considers alternatives. Span hits require temporal intersection over union of at least 0.50. We processed all 1,041 Gemma frames, 133 joint blocks and 34 queries across 11 videos from 11 participants. All direct videos passed both duplicate checks. A 250 ms stride found 20 top-three hits and removing the query prefix found 21. These sensitivity runs are in the [CSV](metrics.csv).
 
-**Backup spacing helped retrieval.** Using four seconds of midpoint separation gained 12 top-three hits and lost none against a one-second stride. The paired gain was 35.3 percentage points, with a 95% interval of +14.8 to +52.6. The average union of the three windows grew from 8.2 to 13.6 seconds. A five-second step already placed a midpoint inside all 34 events but achieved 50% span overlap in its top three on only 12 queries. Even evenly spaced proposals with no query information achieved 27 midpoint hits in three tries. These short videos reward coverage.
+**Backup spacing helped retrieval.** Using four seconds of midpoint separation gained 12 top-three hits and lost none against a one-second stride. The paired gain was 35.3 percentage points, with a 95% interval of +14.8 to +52.6. The average union of the three windows grew from 8.2 to 13.6 seconds. A five-second step already placed a midpoint inside all 34 events but achieved 50% span overlap in its top three on only 12 queries. Evenly spaced proposals with no query information achieved 27 midpoint hits in three tries. These short videos reward coverage.
 
-**The preselected Gemma alternative lost first hits.** Multi-scale search with text timing priors gained five and lost eight against Nolan’s one-second step. The mean change was −954 ms (95% interval −2,305 to +661). The observed p95 fell by 708 ms. The matched joint-video comparison yielded 15 first hits for each method. It offers little evidence that joint encoding alone improves the first recommendation.
+**The preselected Gemma alternative lost first hits.** Multi-scale search with text timing priors gained five and lost eight against the baseline with a one-second step. The mean change was −954 ms (95% interval −2,305 to +661). The observed p95 fell by 708 ms. The matched joint-video comparison yielded 15 first hits for each method. It offers little evidence that joint encoding alone improves the first recommendation.
 
-**InternVideo2 is worth a larger paired test.** Its learned variant gained nine first hits and lost two against Nolan. The +20.6 percentage point difference has a wide interval of −6.3 to +44.1. Simply pooling the new video vectors for five seconds also found 23 first hits. The ranker’s clearer contribution was better span placement. First-result span hits went from 15 to 19 against that same-feature control. The earlier CLIP query model found 22 first hits. Among 23 interior queries, the earlier model found 15, the new ranker 14 and Nolan 10. The comparison includes different training pipelines, and the small sample cannot establish an encoder winner.
+**InternVideo2 is worth a larger paired test.** Its learned variant gained nine first hits and lost two against the baseline with a one-second step. The +20.6 percentage point difference has a wide interval of −6.3 to +44.1. Simply pooling the new video vectors for five seconds also found 23 first hits. The ranker’s clearer contribution was better span placement. First-result span hits went from 15 to 19 against that same-feature control. The earlier CLIP query model found 22 first hits. Among 23 interior queries, the earlier model found 15, the new ranker 14 and the baseline 10. The comparison includes different training pipelines, and the small sample cannot establish an encoder winner.
 
 ## Larger study on 556 queries with InternVideo2
 
@@ -53,7 +55,7 @@ Accuracy columns are counts. We processed all 1,041 Gemma frames, 133 joint bloc
 ## What the measures mean
 
 - **First hit.** The midpoint of the first answer falls inside the annotation, including its start and excluding its end. A long interval can pass this check while giving the editor poor cuts.
-- **Top-three hit.** At least one of up to three complete proposals passes the same midpoint check. This is opportunity for a reviewer, conditional on inspecting the list. An agent can still choose the wrong one. Each method ranks its own proposals. The earlier Query regressor returns just one.
+- **Top-three hit.** At least one of up to three complete proposals passes the same midpoint check. This measures what a reviewer could find by inspecting the list. An agent can still choose the wrong one. Each method ranks its own proposals. The earlier Query regressor returns just one.
 - **Span hit.** The intersection covers at least 50% of the union of a prediction and the reference. Raising this threshold to 70% is a separate column in the CSV.
 - **Timing.** Mean and p95 pool the absolute start and end errors in milliseconds over all first predictions, including misses. Both-edge accuracy requires both errors for the same interval to meet the tolerance. Signed errors in the examples are predicted time minus reference time.
 - **Review coverage.** The union of the proposed intervals counts overlapping footage once. It is a measure of how much footage the shortlist represents. We did not run the editing agent, count its tokens or measure inspection latency.
@@ -66,7 +68,7 @@ Accuracy columns are counts. We processed all 1,041 Gemma frames, 133 joint bloc
 
 ## Three comparisons
 
-### Nolan’s reconstruction
+### Reconstructed five-second baseline
 
 We decoded [the pinned Charades videos](https://huggingface.co/datasets/linxxx3/Charades_v1_480/tree/c70dca6f8edd3e8b9c0f7ba861de42441159b7e5/Charades) with FFmpeg at 4 fps, starting at zero, preserving aspect ratio inside 640 × 360. The [EmbeddingGemma 2](https://gemma.ai/models/embeddinggemma/model-card-v2/) [quantized ONNX export](https://huggingface.co/onnx-community/embeddinggemma-2-ONNX/tree/daa72c51243991dfcaf9f9137d2c573d8f7790c0) uses the 70-token image budget here. We resampled to 528 × 288, yielding 66 visual tokens per frame, and produced a separate unit vector with 768 components for each frame. The retrieval query uses the prefix <code>task: search result | query: </code> with a trailing space. We sorted by cosine similarity to the mean of each group of 20 consecutive vectors. The last full window is included even if the stride misses it. Ties prefer the earlier window.
 
@@ -75,10 +77,10 @@ The encoder family, input resolution, frame rate and pooling width come from the
 To rerun the pooling comparison on normalized vectors from the worker, supply one matrix with one row per frame and the corresponding text vector.
 
 ```python
-from experiments.retrieve.rank import nolan
+from experiments.retrieve.rank import fixed_windows
 
-raw = nolan(frame_vectors, text_vector, fps=4, stride_s=1)
-spaced = nolan(frame_vectors, text_vector, fps=4, stride_s=1, gap=4)
+raw = fixed_windows(frame_vectors, text_vector, fps=4, stride_s=1)
+spaced = fixed_windows(frame_vectors, text_vector, fps=4, stride_s=1, gap=4)
 ```
 
 The arrays contain start and end times in seconds in rank order. A missing slot is represented by two NaNs. Use the actual timestamps and worker outputs when comparing variable-frame-rate sources.
@@ -97,7 +99,7 @@ The five-second control in this panel averages five normalized video vectors and
 
 | Name in CSV | Query-time computation |
 |---|---|
-| Nolan, StrideQuarter, Stride5, Plain | Reconstructed frame search with changes to stride or query format |
+| Baseline, StrideQuarter, Stride5, Plain | Reconstructed frame search with changes to stride or query format |
 | Diverse, IV5Diverse | Preserve the best five-second proposal and space out backups |
 | Fixed8, CLIP5, Query | Eight-second Gemma windows, the previous 2 fps CLIP five-second search, or the [earlier Query model](../bounds/README.md) |
 | Uniform, PriorOnly | Duration-only locations or timing estimates from text and duration alone |

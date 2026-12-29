@@ -44,7 +44,7 @@ def scorecard(result):
         ax,
         txt,
         "01",
-        "Finding the moment and placing both cuts",
+        f"Top-3 hit rate   ·   {a['results']['all']['Baseline']['top3']:.1f}% baseline → {a['results']['all']['Diverse']['top3']:.1f}% spaced",
         "Each query searches one known video. A hit means the predicted midpoint falls inside the labeled moment.",
     )
     band(ax, 50, 183, 15, 15, BLUE)
@@ -78,7 +78,7 @@ def scorecard(result):
             r = table[k]
             n = r["n"]
             y0 = y + 117 + 46 * i
-            bold = k in ["Nolan", "IV5"]
+            bold = k in ["Baseline", "IV5"]
             if bold or i % 2 == 0:
                 band(ax, 48, y0 - 22, 1164, 44, "#E8EEF9" if bold else LIGHT)
             txt(62, y0, label, 11.4, DARK, bold)
@@ -103,13 +103,13 @@ def scorecard(result):
 
     section(
         251,
-        f"Against Nolan’s setup   ·   {a['queries']} queries on {a['videos']} videos",
+        f"Reconstructed baseline   ·   {a['queries']} queries on {a['videos']} videos",
         "Reconstructed with EmbeddingGemma 2 at 360p and 4 fps. The main baseline moves its five-second window by one second.",
         a["results"]["all"],
         [
-            ("Nolan", "Nolan · 1 s step"),
-            ("Diverse", "Nolan · spaced backups"),
-            ("Stride5", "Nolan · 5 s step"),
+            ("Baseline", "Baseline · 1 s step"),
+            ("Diverse", "Spaced alternatives"),
+            ("Stride5", "Baseline · 5 s step"),
             ("Query", "Earlier CLIP model"),
             ("Multi", "Multi-scale"),
             ("MultiPrior", "Multi-scale + text prior"),
@@ -128,7 +128,7 @@ def scorecard(result):
         b["results"]["all"],
         [
             ("IV5", "Five-second control"),
-            ("IV5Diverse", "Spaced backups"),
+            ("IV5Diverse", "Spaced alternatives"),
             ("Multi", "Multi-scale"),
             ("MultiPrior", "Multi-scale + text prior"),
             ("Learned", "Learned ranker"),
@@ -169,7 +169,7 @@ def timing(result, panels):
         "Each point uses the larger of the two endpoint errors. A miss stays in the denominator at every tolerance.",
     )
     choices = [
-        ("Nolan", "Nolan · 5 s", NAVY),
+        ("Baseline", "Baseline · 1 s step", NAVY),
         ("MultiPrior", "Multi-scale + text", TEAL),
         ("Learned", "Learned ranker", GOLD),
         ("IV-Learned", "InternVideo2 + ranker", BLUE),
@@ -252,8 +252,8 @@ def timing(result, panels):
         txt(x, 933, label, 10.4, SLATE, True, "left" if x == 63 else "center")
     for i, (name, k, label) in enumerate(
         [
-            ("direct", "MultiPrior_vs_Nolan", "Multi-scale + text vs. Nolan"),
-            ("direct", "IV-Learned_vs_Nolan", "InternVideo2 ranker vs. Nolan"),
+            ("direct", "MultiPrior_vs_Baseline", "Multi-scale + text vs. baseline"),
+            ("direct", "IV-Learned_vs_Baseline", "InternVideo2 ranker vs. baseline"),
             ("broad", "MultiPrior_vs_IV5", "Larger sample · multi-scale + text"),
             ("broad", "Learned_vs_IV5", "Larger sample · learned ranker"),
         ]
@@ -280,14 +280,14 @@ def timing(result, panels):
 
 def examples(pred, index):
     y = measure.references(index)
-    pa = pred["Nolan"][:, 0]
+    pa = pred["Baseline"][:, 0]
     pb = pred[PRIMARY][:, 0]
     a, b = [regression.scores(y, p)[:, 0].astype(bool) for p in (pa, pb)]
     change = np.abs(pa - y).mean(1) - np.abs(pb - y).mean(1)
     chosen = []
     for group, label in [
         (~a & b, "Only multi-scale + text found it"),
-        (a & ~b, "Only Nolan’s method found it"),
+        (a & ~b, "Only the baseline found it"),
         (a & b, "Both found the moment"),
         (~a & ~b, "Both missed the moment"),
     ]:
@@ -339,7 +339,7 @@ def examples(pred, index):
         ax.plot(tx, ty, lw=1.7, color=SLATE)
         txt(52, top + 65, "Similarity", 11.6, SLATE, True)
         for row, (method, bar, c) in enumerate(
-            [("Nolan", pa[j], NAVY), ("Multi + text", pb[j], GOLD)]
+            [("Baseline", pa[j], NAVY), ("Multi + text", pb[j], GOLD)]
         ):
             base = top + 122 + 44 * row
             txt(52, base, method, 11.4, c, True)
@@ -394,7 +394,7 @@ def examples(pred, index):
 
 def shortlist(result, pred, index):
     y = measure.references(index)
-    first, spaced = pred["Nolan"], pred["Diverse"]
+    first, spaced = pred["Baseline"], pred["Diverse"]
     np.testing.assert_equal(first[:, 0], spaced[:, 0])
     raw = measure.stats(y, first)[2]
     sep = measure.stats(y, spaced)[2]
@@ -408,19 +408,22 @@ def shortlist(result, pred, index):
         ]
     )
     j = candidates[np.argmin(np.abs(delta - np.median(delta)))]
+    rows = result["direct"]["results"]["all"]
+    before, after = rows["Baseline"], rows["Diverse"]
     fig, ax, txt = page(1078)
     mast(
         ax,
         txt,
         "04",
-        "What changes when the backups are farther apart?",
-        "The first result stays fixed. Spaced backups must be at least four seconds from every higher-ranked midpoint.",
+        f"Top-3 hit rate rose from {before['top3']:.1f}% to {after['top3']:.1f}%",
+        "Spacing preview midpoints at least four seconds apart kept the first result unchanged. Both runs used a one-second step.",
     )
-    rows = result["direct"]["results"]["all"]
+    change = 100 * (sep.mean() - raw.mean())
+    txt(1210, 204, f"{change:+.1f} percentage points", 15, TEAL, True, "right")
     txt(
         50,
         204,
-        "The same five-second search, with different fallback rules",
+        f"Five-second windows   ·   {len(y)} queries on {len(set(index['vid']))} videos",
         16,
         DARK,
         True,
@@ -428,8 +431,8 @@ def shortlist(result, pred, index):
     band(ax, 48, 235, 1164, 40, NAVY)
     for x, label in [
         (62, "WINDOW STEP"),
-        (384, "FIRST HIT"),
-        (551, "TOP 3 HIT"),
+        (384, "TOP-3 HIT RATE"),
+        (551, "FIRST HIT"),
         (770, "TOP 3 SPAN"),
         (986, "UNIQUE SECONDS"),
         (1140, "RESULTS"),
@@ -437,10 +440,10 @@ def shortlist(result, pred, index):
         txt(x, 255, label, 10, "white", True, "left" if x == 62 else "center")
     for i, (k, label) in enumerate(
         [
-            ("StrideQuarter", "250 ms"),
-            ("Nolan", "1 s · Nolan"),
-            ("Diverse", "1 s · spaced backups"),
-            ("Stride5", "5 s"),
+            ("StrideQuarter", "250 ms · baseline"),
+            ("Baseline", "1 s · baseline"),
+            ("Diverse", "1 s · spaced alternatives"),
+            ("Stride5", "5 s · baseline"),
         ]
     ):
         yy = 299 + i * 48
@@ -448,8 +451,16 @@ def shortlist(result, pred, index):
         if i in (0, 2):
             band(ax, 48, yy - 23, 1164, 46, HIGHLIGHT if i == 2 else LIGHT)
         txt(62, yy, label, 12, TEAL if i == 2 else DARK, True)
-        for x, key in [(384, "moment_hits"), (551, "top3_hits")]:
-            txt(x, yy, f"{r[key]} / {r['n']}", 12, DARK, True, "center")
+        txt(
+            384,
+            yy,
+            f"{r['top3']:.1f}%",
+            13,
+            TEAL if k == "Diverse" else DARK,
+            True,
+            "center",
+        )
+        txt(551, yy, f"{r['moment_hits']} / {r['n']}", 12, DARK, True, "center")
         for x, val in [
             (770, f"{r['iou50_top3']:.1f}%"),
             (986, f"{r['mean_union_s']:.1f} s"),
@@ -482,7 +493,7 @@ def shortlist(result, pred, index):
         if t <= d:
             ax.vlines(xt(t), 555, 839, color=TEAL, linestyle="dashed", lw=1.4)
     for row, (label, hits, color) in enumerate(
-        [("Nolan", first, NAVY), ("Spaced backups", spaced, TEAL)]
+        [("Baseline", first, NAVY), ("Spaced alternatives", spaced, TEAL)]
     ):
         offset = 582 + row * 149
         txt(50, offset + 28, label, 13, color, True)
@@ -505,7 +516,14 @@ def shortlist(result, pred, index):
             )
             txt(xt(lo) + 14, base, str(i + 1), 10.5, "white", True, "center")
     ax.hlines(910, 48, 1212, color=GRID)
-    txt(50, 946, f"Top-three changes across {len(y)} queries", 14, DARK, True)
+    txt(
+        50,
+        946,
+        f"Top-3 hits    {before['top3_hits']}/{len(y)}  →  {after['top3_hits']}/{len(y)}",
+        14,
+        DARK,
+        True,
+    )
     txt(
         1210,
         946,

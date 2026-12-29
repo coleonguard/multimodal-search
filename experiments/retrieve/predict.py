@@ -174,13 +174,13 @@ def direct(plan, model):
         clips.append(joint)
         matched.append(pooled)
         estimates = {
-            "Nolan": rank.nolan(raw, q),
-            "Diverse": rank.nolan(raw, q, gap=rank.GAP),
-            "Stride5": rank.nolan(raw, q, stride_s=5),
-            "StrideQuarter": rank.nolan(raw, q, stride_s=0.25),
-            "Plain": rank.nolan(raw, video["plain"][j]),
-            "Fixed8": rank.nolan(raw, q, width_s=8, gap=rank.GAP),
-            "CLIP5": rank.nolan(clip, z["words"][i], fps=2),
+            "Baseline": rank.fixed_windows(raw, q),
+            "Diverse": rank.fixed_windows(raw, q, gap=rank.GAP),
+            "Stride5": rank.fixed_windows(raw, q, stride_s=5),
+            "StrideQuarter": rank.fixed_windows(raw, q, stride_s=0.25),
+            "Plain": rank.fixed_windows(raw, video["plain"][j]),
+            "Fixed8": rank.fixed_windows(raw, q, width_s=8, gap=rank.GAP),
+            "CLIP5": rank.fixed_windows(clip, z["words"][i], fps=2),
             **rank.controls(d, prior),
             **rank.methods(*signal, plan),
             "Joint": rank.methods(*joint, plan)["MultiPrior"],

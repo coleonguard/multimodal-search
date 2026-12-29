@@ -14,7 +14,7 @@ class TestReconstruction(unittest.TestCase):
         x = bridge.unit(rng.normal(size=(73, 14)))
         q = bridge.unit(rng.normal(size=14))
         for step in (0.25, 1, 5):
-            p = rank.nolan(x, q, stride_s=step)
+            p = rank.fixed_windows(x, q, stride_s=step)
             hits = methods.windows(x, q, stride=int(step * 4), width=20)
             np.testing.assert_array_equal(
                 p, [[h.start / 4, h.end / 4] for h in hits[:3]]
@@ -22,15 +22,15 @@ class TestReconstruction(unittest.TestCase):
             self.assertEqual(rank.grid(18.25, 5, step)[-1].tolist(), [13.25, 18.25])
 
     def test_short_and_invalid_clips(self):
-        p = rank.nolan(np.ones((10, 3)), np.ones(3))
+        p = rank.fixed_windows(np.ones((10, 3)), np.ones(3))
         np.testing.assert_array_equal(p[0], [0, 2.5])
         self.assertTrue(np.isnan(p[1:]).all())
         with self.assertRaises(ValueError):
-            rank.nolan(np.ones((10, 3)), np.ones(4))
+            rank.fixed_windows(np.ones((10, 3)), np.ones(4))
         with self.assertRaises(ValueError):
-            rank.nolan(np.ones((25, 3)), np.ones(3), stride_s=0.1)
+            rank.fixed_windows(np.ones((25, 3)), np.ones(3), stride_s=0.1)
         with self.assertRaises(ValueError):
-            rank.nolan(np.empty((0, 3)), np.ones(3))
+            rank.fixed_windows(np.empty((0, 3)), np.ones(3))
 
     def test_distinct_peaks_keep_first(self):
         x = rank.grid(19, 5)

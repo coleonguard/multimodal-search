@@ -1,27 +1,33 @@
 # Multimodal search
 
-**Problem.** An editor can find a promising five-second clip and still spend most of its context figuring out where to cut. Given a text query over a library, return the correct source, the start and end of each matching event, and just enough evidence for the agent to verify uncertain edges. Some requests have several answers. Others have none.
+## Top-3 hit rate rose from 61.8% to 97.1%
 
-## Does a better shortlist help the editor?
+**The right moment appeared in the top three for 33 of 34 queries, up from 21 of 34 (+35.3 percentage points).** Keeping the first result and spacing preview midpoints at least four seconds apart recovered 12 misses without losing a hit.
 
-**Keep the first hit and offer two alternatives farther apart.** On 34 Charades-STA queries from 11 videos, the reconstructed EmbeddingGemma 2 search found 21 labeled moments in its top three. Spacing midpoints at least four seconds apart raised this to **33 of 34**. The previews covered 13.6 seconds on average, up from 8.2. If the deployed worker already uses a five-second step, the unmodified search covered all 34 on this small sample. Confirm the step before changing it.
+We tested 34 held-out queries across 11 Charades-STA videos. Each search ran within the correct video. A hit means a result’s midpoint fell inside the labeled moment. The reconstructed EmbeddingGemma 2 baseline averages five seconds of frames and advances one second at a time.
 
-| Same 34 queries | First hit | Top-three hit | Span IoU ≥ 50% | Mean error | P95 error | Both edges ≤ 1 s |
+| Method | **Top-3 hit rate** | First hit | Span hit | Mean error | P95 error | Both edges ≤ 1 s |
 |---|---:|---:|---:|---:|---:|---:|
-| Nolan’s method, reconstructed with a 1 s step | 16 | 21 | 9 | 6,924 ms | 15,115 ms | 0 |
-| Same first hit, spaced alternatives | 16 | 33 | 9 | 6,924 ms | 15,115 ms | 0 |
-| Nolan’s method with a 5 s step | 17 | 34 | 3 | 6,787 ms | 16,255 ms | 1 |
-| Earlier CLIP query model | 22 | — | 16 | 4,375 ms | 13,925 ms | 0 |
-| Gemma multi-scale with text prior | 13 | 29 | 9 | 5,969 ms | 14,408 ms | 1 |
-| InternVideo2 with fitted projection and ranker | 23 | 32 | 19 | 4,132 ms | 13,730 ms | 5 |
+| Baseline · 1 s step | **61.8% (21/34)** | 16/34 | 9/34 | 6,924 ms | 15,115 ms | 0/34 |
+| **Spaced alternatives · 1 s step** | **97.1% (33/34)** | 16/34 | 9/34 | 6,924 ms | 15,115 ms | 0/34 |
+| Baseline · 5 s step | 100.0% (34/34) | 17/34 | 3/34 | 6,787 ms | 16,255 ms | 1/34 |
+| Earlier CLIP query model | — | 22/34 | 16/34 | 4,375 ms | 13,925 ms | 0/34 |
+| Gemma multi-scale with text prior | 85.3% (29/34) | 13/34 | 9/34 | 5,969 ms | 14,408 ms | 1/34 |
+| InternVideo2 with learned ranker | 94.1% (32/34) | 23/34 | 19/34 | 4,132 ms | 13,730 ms | 5/34 |
 
-Each query searches one known positive video. All accuracy columns are counts. Span and boundary metrics use the first answer. The reconstruction follows the 360p, 4 fps and five-second averaging description. We could not verify the deployed worker’s exact settings.
+The first result stayed the same on all 34 queries. Span hits require at least 50% temporal intersection over union. Timing includes misses.
+
+The previews covered **13.6 seconds** of distinct footage on average, up from **8.2 seconds**. The deployed step is unverified. At a five-second step, the baseline already reached 34/34 top-three hits on these short clips.
 
 ![The first three windows for one query, before and after spacing their midpoints](experiments/retrieve/shortlist.png)
 
-**The larger test used different features.** On 556 queries from 293 videos, a learned ranker improved first hits from 64.21% to 67.45% and reduced mean boundary error from 5,309 to 4,528 ms versus the five-second control using the same InternVideo2 features. The change in p95 was inconclusive. Even this model placed both edges within one second on just 15.29% of queries. Keep human or agent verification for cuts.
+**Larger check with InternVideo2.** Spacing the previews raised the top-3 hit rate from **75.4% to 89.0%** on 556 queries across 293 videos, including the smaller sample. The learned ranker reduced mean boundary error from 5,309 to 4,528 ms versus the five-second control on these features. It placed both edges within one second on 15.29% of queries. The change in p95 was inconclusive.
 
 [Full experiment](experiments/retrieve/README.md) · [Scorecard](experiments/retrieve/scorecard.png) · [Timing](experiments/retrieve/timing.png) · [Example cuts](experiments/retrieve/timelines.png) · [Results CSV](experiments/retrieve/metrics.csv) · [Optional preview helper](prod/README.md#optional-preview-spacing)
+
+## What the editor needs
+
+An editor can find a promising five-second clip and still spend most of its context figuring out where to cut. Given a text query over a library, return the correct source, the start and end of each matching event, and just enough evidence for the agent to verify uncertain edges. Some requests have several answers. Others have none.
 
 ## Can a second candidate rescue missed moments?
 

@@ -69,9 +69,9 @@
     "/workspace/scratch/50b67d77b985/multimodal-search/experiments/retrieve/gemma.py": "3099519cd3267f4fe9aafd540326e3367db347e2b1ea133e609e1c371ea892d1",
     "/workspace/scratch/50b67d77b985/multimodal-search/experiments/retrieve/bridge.py": "120b45a5257e37f376f24ba1c68e74f2f20730cf5965d2862eef9f9d03b88a8d",
     "/workspace/scratch/50b67d77b985/multimodal-search/experiments/retrieve/learned.py": "f37f64a9e3ddb46c551ae438260a441aacdd4b16a2c435fa24d25ef4a1dc84a0",
-    "/workspace/scratch/50b67d77b985/multimodal-search/experiments/retrieve/rank.py": "be95cac30c8d8b5e40560416e2603f8806ac226769cfeebdd38a4720ad807550",
-    "/workspace/scratch/50b67d77b985/multimodal-search/experiments/retrieve/calibrate.py": "6156cf0fd07d0fdcc1f46d72ed49113141a399d180d2b8204c9f1951ed352088",
-    "/workspace/scratch/50b67d77b985/multimodal-search/experiments/retrieve/predict.py": "d94bf82ff8f221def7409ec7b02fa5a76378987b07fd5f42daab4708c1585712",
+    "/workspace/scratch/50b67d77b985/multimodal-search/experiments/retrieve/rank.py": "d73c27590b62c6038865a400ecaba7d73257b48e557f1872bf91a18ba27972cf",
+    "/workspace/scratch/50b67d77b985/multimodal-search/experiments/retrieve/calibrate.py": "3527809e40adcd7675ef4024a7b0b3873e8de8f4f3dac966f9530ed2d5ceb43f",
+    "/workspace/scratch/50b67d77b985/multimodal-search/experiments/retrieve/predict.py": "53808a5e36c65183f51d2eaefc3b37a8104b0c066701fda5bc8ae62ad00d6edc",
     "/workspace/scratch/50b67d77b985/multimodal-search/experiments/retrieve/measure.py": "c68c1e61e8c6b508efc72ade5dd69ddcd2ec05b6108b6ed4f39ad495dbb4888b",
     "runs/retrieve/sample.json": "35c33dac93e650e002f69a20fa67b7adc43ea78ace848ce8846b588be9d8447c",
     "runs/retrieve/training.npz": "cbe550437d6ca3f84537ed4707bcf0e02d451a4f64f16c7aa9845dccd5d8dc65",
@@ -106,7 +106,7 @@
   ],
   "primary": {
     "direct": [
-      "Nolan",
+      "Baseline",
       "MultiPrior"
     ],
     "broad": [

@@ -6,7 +6,7 @@ The [confidence and frame-rate study](refine/README.md) used a fresh participant
 
 The [two-candidate study](selector/README.md) used a further set of videos from the official Charades-STA test split, with the same training and calibration participants as before. Its new videos and normalized phrases were disjoint from the prior scored sample. Some test participants recur across studies. Exclude both sets of scored videos from future confirmation, and use the [selector reservation](selector/reserve.py) to reconstruct the exclusions.
 
-### Standing comparison with Nolan’s method
+### Standing comparison with the five-second baseline
 
 Include a paired five-second baseline in every new visual moment-search study. Use [the reconstruction](retrieve/rank.py) on independently embedded 360p frames at 4 fps, then cosine-rank the mean of 20 vectors. Until we can verify the deployed stride, show both one- and five-second steps. Preserve raw ranks, test any change to backup spacing separately, and measure the unique duration covered by the first three results. Record the checkpoint, query prompt, decoding clock, feature precision and final-window policy. The worker’s original outputs on the same queries take precedence when available.
 

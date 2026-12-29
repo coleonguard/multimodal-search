@@ -5,7 +5,7 @@
     "participants": 11,
     "results": {
       "all": {
-        "Nolan": {
+        "Baseline": {
           "n": 34,
           "center": 47.06,
           "iou50": 26.47,
@@ -487,7 +487,7 @@
         }
       },
       "covered": {
-        "Nolan": {
+        "Baseline": {
           "n": 29,
           "center": 51.72,
           "iou50": 31.03,
@@ -969,7 +969,7 @@
         }
       },
       "interior": {
-        "Nolan": {
+        "Baseline": {
           "n": 23,
           "center": 43.48,
           "iou50": 30.43,
@@ -1453,7 +1453,7 @@
     },
     "comparisons": {
       "all": {
-        "MultiPrior_vs_Nolan": {
+        "MultiPrior_vs_Baseline": {
           "moment": {
             "gained": 5,
             "lost": 8,
@@ -1534,7 +1534,7 @@
             "neither": 3
           }
         },
-        "Learned_vs_Nolan": {
+        "Learned_vs_Baseline": {
           "moment": {
             "gained": 4,
             "lost": 4,
@@ -1615,7 +1615,7 @@
             "neither": 4
           }
         },
-        "Diverse_vs_Nolan": {
+        "Diverse_vs_Baseline": {
           "moment": {
             "gained": 0,
             "lost": 0,
@@ -1696,7 +1696,7 @@
             "neither": 1
           }
         },
-        "Query_vs_Nolan": {
+        "Query_vs_Baseline": {
           "moment": {
             "gained": 10,
             "lost": 4,
@@ -1777,7 +1777,7 @@
             "neither": 6
           }
         },
-        "Joint_vs_Nolan": {
+        "Joint_vs_Baseline": {
           "moment": {
             "gained": 5,
             "lost": 6,
@@ -1858,7 +1858,7 @@
             "neither": 1
           }
         },
-        "IV-MultiPrior_vs_Nolan": {
+        "IV-MultiPrior_vs_Baseline": {
           "moment": {
             "gained": 10,
             "lost": 5,
@@ -1939,7 +1939,7 @@
             "neither": 1
           }
         },
-        "IV-Learned_vs_Nolan": {
+        "IV-Learned_vs_Baseline": {
           "moment": {
             "gained": 9,
             "lost": 2,
@@ -2184,7 +2184,7 @@
         }
       },
       "covered": {
-        "MultiPrior_vs_Nolan": {
+        "MultiPrior_vs_Baseline": {
           "moment": {
             "gained": 3,
             "lost": 7,
@@ -2265,7 +2265,7 @@
             "neither": 2
           }
         },
-        "Learned_vs_Nolan": {
+        "Learned_vs_Baseline": {
           "moment": {
             "gained": 2,
             "lost": 4,
@@ -2348,7 +2348,7 @@
         }
       },
       "interior": {
-        "MultiPrior_vs_Nolan": {
+        "MultiPrior_vs_Baseline": {
           "moment": {
             "gained": 2,
             "lost": 5,
@@ -2429,7 +2429,7 @@
             "neither": 2
           }
         },
-        "Learned_vs_Nolan": {
+        "Learned_vs_Baseline": {
           "moment": {
             "gained": 1,
             "lost": 4,

@@ -117,7 +117,7 @@ def freeze():
         checks=checks(),
         gap=rank.GAP,
         widths=rank.WIDTHS,
-        primary={"direct": ["Nolan", "MultiPrior"], "broad": ["IV5", "MultiPrior"]},
+        primary={"direct": ["Baseline", "MultiPrior"], "broad": ["IV5", "MultiPrior"]},
     )
     data.write(OUT / "lock.json", plan)
 
