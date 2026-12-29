@@ -50,3 +50,16 @@ Explain this row format once in the tool definition. Each row gives start millis
 `link_overlaps` returns a copy and recomputes links from scratch. It compares each candidate against earlier group leaders and links it to the greatest overlap covering at least 25% of the shorter span. Ties go to the earliest leader. This quadratic step is intended for short ranked lists. Pass `hits` directly to `pack` when links are unnecessary.
 
 The [response benchmark](../experiments/refine/README.md#repeated-events-and-the-agent-response) compares token counts and event coverage. The helper has no third-party dependencies and has not been connected to the running editor.
+
+## Optional preview spacing
+
+For a single-moment query, keep the top hit and try two alternatives with midpoints at least four seconds apart. Run this on the full score-ordered list **within one asset version** before truncating it for display. The helper returns one-based ranks so the original list, scores and overlap links remain intact.
+
+```python
+from prod.intervals import Hit, preview_ranks
+
+hits = [Hit(0, 5000, 0.94), Hit(1000, 6000, 0.93), Hit(4000, 9000, 0.85)]
+preview = preview_ranks(hits)  # [1, 3]
+```
+
+The [matched experiment](../experiments/retrieve/README.md) found more correct moments among the first three options. Those options covered more footage. Up to three ranks are returned, and fewer can qualify. For requests seeking every occurrence, keep the entire list available. This is an opt-in utility. The running editor has not been changed.

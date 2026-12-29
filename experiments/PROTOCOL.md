@@ -6,6 +6,14 @@ The [confidence and frame-rate study](refine/README.md) used a fresh participant
 
 The [two-candidate study](selector/README.md) used a further set of videos from the official Charades-STA test split, with the same training and calibration participants as before. Its new videos and normalized phrases were disjoint from the prior scored sample. Some test participants recur across studies. Exclude both sets of scored videos from future confirmation, and use the [selector reservation](selector/reserve.py) to reconstruct the exclusions.
 
+### Standing comparison with Nolan’s method
+
+Include a paired five-second baseline in every new visual moment-search study. Use [the reconstruction](retrieve/rank.py) on independently embedded 360p frames at 4 fps, then cosine-rank the mean of 20 vectors. Until we can verify the deployed stride, show both one- and five-second steps. Preserve raw ranks, test any change to backup spacing separately, and measure the unique duration covered by the first three results. Record the checkpoint, query prompt, decoding clock, feature precision and final-window policy. The worker’s original outputs on the same queries take precedence when available.
+
+Report counts for the first and first three midpoint hits, first span IoU ≥ 0.5, mean and p95 absolute errors in ms over **all** first-answer endpoints, and the share with both errors ≤ 1,000 ms. Include paired intervals resampling people or projects. Keep results from different encoders or different query sets in their own tables and identify the common queries. A five-second control with a different encoder describes windowing only.
+
+The [retrieval study](retrieve/README.md) reserved new sources and excluded earlier wording. For future confirmation runs, exclude the full reservation from [panel.broad](retrieve/panel.py), including screened-out clips, and block normalized phrases from these sources. Keep the remaining reserve unlabeled during development.
+
 ## 1. Reserve evaluation data
 
 - **Development.** The pilot takes the 64 lowest SHA-256 hashes of `pilot-v1:<source_id>` from QVHighlights train, then all queries and clips for those sources. Use the [README commands](../README.md#reproduce-the-audit) to generate the ID list. Log missing media and failed decodes. Freeze an availability manifest before comparing methods. Report exclusions and do not silently substitute easier examples.

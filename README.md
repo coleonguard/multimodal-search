@@ -2,6 +2,27 @@
 
 **Problem.** An editor can find a promising five-second clip and still spend most of its context figuring out where to cut. Given a text query over a library, return the correct source, the start and end of each matching event, and just enough evidence for the agent to verify uncertain edges. Some requests have several answers. Others have none.
 
+## Does a better shortlist help the editor?
+
+**Keep the first hit and offer two alternatives farther apart.** On 34 Charades-STA queries from 11 videos, the reconstructed EmbeddingGemma 2 search found 21 labeled moments in its top three. Spacing midpoints at least four seconds apart raised this to **33 of 34**. The previews covered 13.6 seconds on average, up from 8.2. If the deployed worker already uses a five-second step, the unmodified search covered all 34 on this small sample. Confirm the step before changing it.
+
+| Same 34 queries | First hit | Top-three hit | Span IoU ≥ 50% | Mean error | P95 error | Both edges ≤ 1 s |
+|---|---:|---:|---:|---:|---:|---:|
+| Nolan’s method, reconstructed with a 1 s step | 16 | 21 | 9 | 6,924 ms | 15,115 ms | 0 |
+| Same first hit, spaced alternatives | 16 | 33 | 9 | 6,924 ms | 15,115 ms | 0 |
+| Nolan’s method with a 5 s step | 17 | 34 | 3 | 6,787 ms | 16,255 ms | 1 |
+| Earlier CLIP query model | 22 | — | 16 | 4,375 ms | 13,925 ms | 0 |
+| Gemma multi-scale with text prior | 13 | 29 | 9 | 5,969 ms | 14,408 ms | 1 |
+| InternVideo2 with fitted projection and ranker | 23 | 32 | 19 | 4,132 ms | 13,730 ms | 5 |
+
+Each query searches one known positive video. All accuracy columns are counts. Span and boundary metrics use the first answer. The reconstruction follows the 360p, 4 fps and five-second averaging description. We could not verify the deployed worker’s exact settings.
+
+![The first three windows for one query, before and after spacing their midpoints](experiments/retrieve/shortlist.png)
+
+**The larger test used different features.** On 556 queries from 293 videos, a learned ranker improved first hits from 64.21% to 67.45% and reduced mean boundary error from 5,309 to 4,528 ms versus the five-second control using the same InternVideo2 features. The change in p95 was inconclusive. Even this model placed both edges within one second on just 15.29% of queries. Keep human or agent verification for cuts.
+
+[Full experiment](experiments/retrieve/README.md) · [Scorecard](experiments/retrieve/scorecard.png) · [Timing](experiments/retrieve/timing.png) · [Example cuts](experiments/retrieve/timelines.png) · [Results CSV](experiments/retrieve/metrics.csv) · [Optional preview helper](prod/README.md#optional-preview-spacing)
+
 ## Can a second candidate rescue missed moments?
 
 **Keep the previous model as the default and retain the alternative for review.** On 377 new queries from 187 videos, switching candidates and repairing the selected edges gained 11 moment hits and 20 span hits. P95 error rose by 810 ms. On 221 moments at least one second from both ends of the video, the new method lost four hits. The ordered network had no clear advantage over the shuffled control.
@@ -29,7 +50,7 @@
 
 [How much the original candidate adds on the 257-query sample](experiments/refine/diagnosis.png)
 
-**Extra frames did little here.** A selective 4 fps recheck improved nine edges and worsened nine against the same check at 2 fps. This tests CLIP inside known source clips. The production encoder and agent still need their own benchmark.
+**Extra frames did little here.** A selective 4 fps recheck improved nine edges and worsened nine against the same check at 2 fps. This tests CLIP inside known source clips. The [later reconstruction](experiments/retrieve/README.md) tests the proposed encoder settings. The deployed worker and agent still need a direct benchmark.
 
 **Keep overlapping results visible.** On 206 fresh QVHighlights queries, hiding alternatives reduced visible splits from 86 to 40 and merges from 19 to 13 but lost 17 event matches. The [compact Python helper](prod/intervals.py) retained all 407 candidates with overlap links and used 50.92% fewer result-list tokens. That comparison excludes frames, agent reasoning and the one-time schema.
 
@@ -53,7 +74,7 @@ Interval scoring (M2) compares each candidate interval to the frames just outsid
 
 ![First-result and top-three recall at two overlap thresholds for all controls and refiners](experiments/pilot/pilot.png)
 
-This is a within-clip visual benchmark on QVHighlights training sources using **SigLIP 2 at 1 fps**. The production target is the editor's 360p, 4 fps EmbeddingGemma 2 index. Its accuracy, agent costs and edit acceptance are still unmeasured.
+This is a within-clip visual benchmark on QVHighlights training sources using **SigLIP 2 at 1 fps**. The production target is the editor's 360p, 4 fps EmbeddingGemma 2 index. The [later study](experiments/retrieve/README.md) reconstructs this baseline. Worker accuracy, agent costs and edit acceptance still require an editor-side test.
 
 [Results, limitations and reproduction](experiments/pilot/README.md) · [Experiment protocol](experiments/PROTOCOL.md) · [Annotation audit](experiments/audit.json) · [Proposed worker interface](prod/README.md)
 

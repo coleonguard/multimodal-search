@@ -1,0 +1,117 @@
+{
+  "visual": {
+    "alpha": 0.5,
+    "contrast": 0,
+    "penalty": 0.5,
+    "weight": 0,
+    "use_query": false
+  },
+  "visual_calibration": {
+    "choices": 27,
+    "metrics": {
+      "n": 1552,
+      "center": 61.53,
+      "iou50": 48.45,
+      "iou70": 21.59,
+      "mean_ms": 5587.1,
+      "p95_ms": 19700.0,
+      "mean_start": 5462.0,
+      "mean_end": 5712.2,
+      "p95_start": 19500.0,
+      "p95_end": 20090.0,
+      "both500": 2.9,
+      "both1000": 8.05
+    }
+  },
+  "combined": {
+    "alpha": 0.5,
+    "contrast": 0.25,
+    "penalty": 1.0,
+    "weight": 0.25,
+    "use_query": true
+  },
+  "combined_calibration": {
+    "choices": 135,
+    "metrics": {
+      "n": 1552,
+      "center": 63.27,
+      "iou50": 51.87,
+      "iou70": 26.42,
+      "mean_ms": 5179.7,
+      "p95_ms": 19000.0,
+      "mean_start": 4974.2,
+      "mean_end": 5385.2,
+      "p95_start": 18945.0,
+      "p95_end": 19290.0,
+      "both500": 2.96,
+      "both1000": 9.28
+    }
+  },
+  "sample": {
+    "reserved": 297,
+    "excluded": 4,
+    "exact_matches": 0,
+    "max_similarity_to_prior": 0.983264684677124,
+    "videos": 293,
+    "queries": 556,
+    "participants": 20,
+    "video_digest": "2c984749295a55ea8f3032e9474fdebea9de9000f61d37dabc8a7db3721ba3b3",
+    "query_digest": "732c79cd6e317f01c60d212b6f8f46dce8713a7a1c9c701d3590ddaff097057d",
+    "max_clock_gap_s": 0.79,
+    "reserved_queries": 565,
+    "reserved_direct": 11,
+    "reserved_direct_queries": 34,
+    "still_unused_videos": 441
+  },
+  "checks": {
+    "/workspace/scratch/50b67d77b985/multimodal-search/experiments/retrieve/assets.py": "c2fe5861b337a0f8ccd626581cfd1e0d9b77696635642c6bb72f0f363f9f05b6",
+    "/workspace/scratch/50b67d77b985/multimodal-search/experiments/retrieve/panel.py": "6501f2aff82276118aa89eb12cc25544dcdccc437fb0cf0e295f1eed8f723ece",
+    "/workspace/scratch/50b67d77b985/multimodal-search/experiments/retrieve/gemma.py": "3099519cd3267f4fe9aafd540326e3367db347e2b1ea133e609e1c371ea892d1",
+    "/workspace/scratch/50b67d77b985/multimodal-search/experiments/retrieve/bridge.py": "120b45a5257e37f376f24ba1c68e74f2f20730cf5965d2862eef9f9d03b88a8d",
+    "/workspace/scratch/50b67d77b985/multimodal-search/experiments/retrieve/learned.py": "f37f64a9e3ddb46c551ae438260a441aacdd4b16a2c435fa24d25ef4a1dc84a0",
+    "/workspace/scratch/50b67d77b985/multimodal-search/experiments/retrieve/rank.py": "be95cac30c8d8b5e40560416e2603f8806ac226769cfeebdd38a4720ad807550",
+    "/workspace/scratch/50b67d77b985/multimodal-search/experiments/retrieve/calibrate.py": "6156cf0fd07d0fdcc1f46d72ed49113141a399d180d2b8204c9f1951ed352088",
+    "/workspace/scratch/50b67d77b985/multimodal-search/experiments/retrieve/predict.py": "d94bf82ff8f221def7409ec7b02fa5a76378987b07fd5f42daab4708c1585712",
+    "/workspace/scratch/50b67d77b985/multimodal-search/experiments/retrieve/measure.py": "c68c1e61e8c6b508efc72ade5dd69ddcd2ec05b6108b6ed4f39ad495dbb4888b",
+    "runs/retrieve/sample.json": "35c33dac93e650e002f69a20fa67b7adc43ea78ace848ce8846b588be9d8447c",
+    "runs/retrieve/training.npz": "cbe550437d6ca3f84537ed4707bcf0e02d451a4f64f16c7aa9845dccd5d8dc65",
+    "runs/retrieve/folds.json": "5330118158a6d60a85c37278671d33a9ad44e9bd4f0dc56def370d6ee44e56fe",
+    "runs/retrieve/bridge.npz": "c1675f5aef09b7e0183d500117d75cc03c81771372b831056f7d9af78d08ab9e",
+    "runs/retrieve/cal.npz": "21efe6b30259d1147d838d5a892d8250b65bbbcb7b5c9d277842cb4e22e34118",
+    "runs/retrieve/fresh.npz": "38dc3baa7712ccbb4cd7d0dc5c5301602f55057eb9197c5bd960fbec3d07f469",
+    "runs/bounds/char1.npz": "2344bffc08d6e2f750f1033ceebfa7bf6ec69b77e7408c30fac43410e0ae15e8",
+    "runs/bounds/char2.npz": "11420a45556e90b2d6b59859d5ca78a7a24a02c71872db579a9fca702bbbef30",
+    "runs/refine/raw_test.txt": "fab341679c20b0917173dcffffde367a71113fe63f3a645558cef2ebfbfefb55",
+    "experiments/refine/corpus.py": "84f0afdf2885f3169bbc9ea7fdc266b943dab8e859e042adc56d309ba7c853d6",
+    "experiments/refine/features.py": "45707a6d4919eb5a156a51ec4b970f23a3debc8c5ebf172b807dc58fdc084121",
+    "experiments/refine/score.py": "9038f599627f5582b31cc2bdc1199f63c8f1e4c11513cba12103650dac427e3d",
+    "experiments/refine/text.py": "f419ffa8862373b5d7a4eb5f59b2035c49dc9bcf97acd03e88115b7673984a23",
+    "experiments/bounds/language.py": "c338e6781310cd5337d301c0835d1189db29e8c7e67f2fb1940d80a14b2708fb",
+    "experiments/bounds/evaluate.py": "3590f4f8188fee800d11b302bd6793a6f55fd5964d80c388498add30fc6fb0f4",
+    "experiments/bounds/regression.py": "ac0ad2b03794c8fcd33a6059646d91d5889ab71699dee36cf61d042b7ae2518c",
+    "experiments/selector/evidence.py": "5c79e6432f55c1360097b9058492ccb6a465d5f83d1537ad7f9d6dfbddf71a70",
+    "experiments/selector/proposals.py": "93da15c436d57bc4726d70a47d6a8c294d4aac314eb5372f52dbb1583ec53191",
+    "experiments/selector/reserve.py": "50328aae183da2e39c522726990cc71d3d8d35c6b3541e9fb7c84edefe50cfdc",
+    "experiments/pilot/methods.py": "307ee1910065f3f2264b7d3a8ff7e0e6eeb8d65915af28b1cd9d46df40a58576"
+  },
+  "gap": 4.0,
+  "widths": [
+    2,
+    3,
+    5,
+    8,
+    12,
+    16,
+    24
+  ],
+  "primary": {
+    "direct": [
+      "Nolan",
+      "MultiPrior"
+    ],
+    "broad": [
+      "IV5",
+      "MultiPrior"
+    ]
+  }
+}
