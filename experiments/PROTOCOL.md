@@ -1,6 +1,6 @@
 # Evaluation plan
 
-The first decision is whether better boundaries can reduce the agent’s work while keeping usable cuts. The [annotation audit](audit.json) and [first visual pilot](pilot/README.md) are complete. The pilot uses a proxy encoder, with calibration and evaluation on disjoint parts of training. This plan also covers the later production comparison.
+The first decision is whether better boundaries can reduce the agent’s work while keeping usable cuts. The [annotation audit](audit.json), [first visual pilot](pilot/README.md) and [boundary and repeat experiments](bounds/README.md) are complete. The latter use participant holdouts on Charades-STA, fresh source videos on QVHighlights and participant folds on GTEA and 50 Salads. Treat all scored samples as development data for future changes. The pilot uses a proxy encoder, with calibration and evaluation on disjoint parts of training. This plan also covers the later production comparison.
 
 ## 1. Reserve evaluation data
 

@@ -1,0 +1,272 @@
+{
+  "lock": {
+    "selected": "Valleys",
+    "methods": {
+      "M2": {
+        "config": null,
+        "calibration": {
+          "events": 247,
+          "matches": 72,
+          "misses": 175,
+          "predictions": 196,
+          "split_refs": 40,
+          "merge_predictions": 20,
+          "r1_50": 50.53,
+          "r3_50": 58.95,
+          "r1_70": 34.74,
+          "r3_70": 42.11,
+          "map50_pct": 40.15,
+          "multi_map50_pct": 34.24,
+          "empty_queries": 0,
+          "f1": 32.51,
+          "extra": 124,
+          "multi_events": 186,
+          "multi_matches": 43
+        },
+        "feasible": true
+      },
+      "TopOne": {
+        "config": null,
+        "calibration": {
+          "events": 247,
+          "matches": 48,
+          "misses": 199,
+          "predictions": 95,
+          "split_refs": 0,
+          "merge_predictions": 10,
+          "r1_50": 50.53,
+          "r3_50": 50.53,
+          "r1_70": 34.74,
+          "r3_70": 34.74,
+          "map50_pct": 33.39,
+          "multi_map50_pct": 22.7,
+          "empty_queries": 0,
+          "f1": 28.07,
+          "extra": 47,
+          "multi_events": 186,
+          "multi_matches": 24
+        },
+        "feasible": false
+      },
+      "Suppress": {
+        "config": 0.25,
+        "calibration": {
+          "events": 247,
+          "matches": 69,
+          "misses": 178,
+          "predictions": 171,
+          "split_refs": 24,
+          "merge_predictions": 17,
+          "r1_50": 50.53,
+          "r3_50": 56.84,
+          "r1_70": 34.74,
+          "r3_70": 40.0,
+          "map50_pct": 39.2,
+          "multi_map50_pct": 33.05,
+          "empty_queries": 0,
+          "f1": 33.01,
+          "extra": 102,
+          "multi_events": 186,
+          "multi_matches": 41
+        },
+        "feasible": true
+      },
+      "Valleys": {
+        "config": [
+          0.1,
+          -0.4,
+          2
+        ],
+        "calibration": {
+          "events": 247,
+          "matches": 71,
+          "misses": 176,
+          "predictions": 176,
+          "split_refs": 21,
+          "merge_predictions": 15,
+          "r1_50": 50.53,
+          "r3_50": 55.79,
+          "r1_70": 35.79,
+          "r3_70": 42.11,
+          "map50_pct": 39.35,
+          "multi_map50_pct": 34.95,
+          "empty_queries": 0,
+          "f1": 33.57,
+          "extra": 105,
+          "multi_events": 186,
+          "multi_matches": 44
+        },
+        "feasible": true
+      },
+      "Path": {
+        "config": [
+          0,
+          1.0,
+          1.0
+        ],
+        "calibration": {
+          "events": 247,
+          "matches": 58,
+          "misses": 189,
+          "predictions": 136,
+          "split_refs": 10,
+          "merge_predictions": 14,
+          "r1_50": 48.42,
+          "r3_50": 53.68,
+          "r1_70": 33.68,
+          "r3_70": 36.84,
+          "map50_pct": 37.71,
+          "multi_map50_pct": 25.94,
+          "empty_queries": 6,
+          "f1": 30.29,
+          "extra": 78,
+          "multi_events": 186,
+          "multi_matches": 30
+        },
+        "feasible": false
+      }
+    },
+    "calibration_queries": 95,
+    "code": "1ed9a24224b92d84cc9bd8b82d56c713d6e686c3113dfe1b18879b37c006a941"
+  },
+  "profile": {
+    "queries": 211,
+    "sources": 64,
+    "events": 402,
+    "multi_queries": 81
+  },
+  "methods": {
+    "M2": {
+      "events": 402,
+      "matches": 157,
+      "misses": 245,
+      "predictions": 428,
+      "split_refs": 96,
+      "merge_predictions": 23,
+      "r1_50": 51.18,
+      "r3_50": 61.61,
+      "r1_70": 30.33,
+      "r3_70": 35.55,
+      "map50_pct": 46.4,
+      "multi_map50_pct": 31.76,
+      "empty_queries": 0,
+      "f1": 37.83,
+      "extra": 271,
+      "multi_events": 272,
+      "multi_matches": 79
+    },
+    "TopOne": {
+      "events": 402,
+      "matches": 108,
+      "misses": 294,
+      "predictions": 211,
+      "split_refs": 0,
+      "merge_predictions": 16,
+      "r1_50": 51.18,
+      "r3_50": 51.18,
+      "r1_70": 30.33,
+      "r3_70": 30.33,
+      "map50_pct": 39.2,
+      "multi_map50_pct": 19.39,
+      "empty_queries": 0,
+      "f1": 35.24,
+      "extra": 103,
+      "multi_events": 272,
+      "multi_matches": 41
+    },
+    "Suppress": {
+      "events": 402,
+      "matches": 147,
+      "misses": 255,
+      "predictions": 352,
+      "split_refs": 43,
+      "merge_predictions": 20,
+      "r1_50": 51.18,
+      "r3_50": 57.82,
+      "r1_70": 30.33,
+      "r3_70": 33.65,
+      "map50_pct": 44.68,
+      "multi_map50_pct": 31.22,
+      "empty_queries": 0,
+      "f1": 38.99,
+      "extra": 205,
+      "multi_events": 272,
+      "multi_matches": 76
+    },
+    "Valleys": {
+      "events": 402,
+      "matches": 146,
+      "misses": 256,
+      "predictions": 354,
+      "split_refs": 44,
+      "merge_predictions": 20,
+      "r1_50": 50.71,
+      "r3_50": 57.82,
+      "r1_70": 29.38,
+      "r3_70": 32.7,
+      "map50_pct": 43.89,
+      "multi_map50_pct": 30.58,
+      "empty_queries": 0,
+      "f1": 38.62,
+      "extra": 208,
+      "multi_events": 272,
+      "multi_matches": 76
+    },
+    "Path": {
+      "events": 402,
+      "matches": 134,
+      "misses": 268,
+      "predictions": 280,
+      "split_refs": 17,
+      "merge_predictions": 15,
+      "r1_50": 51.66,
+      "r3_50": 56.4,
+      "r1_70": 36.49,
+      "r3_70": 41.23,
+      "map50_pct": 43.51,
+      "multi_map50_pct": 26.3,
+      "empty_queries": 15,
+      "f1": 39.3,
+      "extra": 146,
+      "multi_events": 272,
+      "multi_matches": 62
+    }
+  },
+  "paired": {
+    "r1_50": {
+      "delta_pp": -0.47,
+      "ci95_pp": [
+        -2.25,
+        0.99
+      ]
+    },
+    "r1_70": {
+      "delta_pp": -0.95,
+      "ci95_pp": [
+        -2.4,
+        0.0
+      ]
+    },
+    "miou1": {
+      "delta_pp": -0.33,
+      "ci95_pp": [
+        -1.2,
+        0.3
+      ]
+    },
+    "r3_50": {
+      "delta_pp": -3.79,
+      "ci95_pp": [
+        -6.73,
+        -1.39
+      ]
+    },
+    "r3_70": {
+      "delta_pp": -2.84,
+      "ci95_pp": [
+        -5.16,
+        -0.93
+      ]
+    }
+  }
+}

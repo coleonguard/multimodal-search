@@ -2,7 +2,17 @@
 
 **Problem.** An editor can find a promising five-second clip and still spend most of its context figuring out where to cut. Given a text query over a library, return the correct source, the start and end of each matching event, and just enough evidence for the agent to verify uncertain edges. Some requests have several answers. Others have none.
 
-## First results
+## Boundary accuracy and repeated moments
+
+**The query-aware model reduced mean timing error by 27% and p95 by 30%** versus our previous interval scorer on 2,677 held-out Charades-STA queries. Its first result was centered inside the moment 47.52% of the time, up from 41.91%. Both edges were within one second on only 4.63% of queries. A fixed window around the original hit achieved 6.76% on that stricter measure.
+
+![Moment hits, span hits, boundary errors, shared hits and accuracy by tolerance](experiments/bounds/timing.png)
+
+**Keep the original hits available.** On 211 fresh QVHighlights queries, the selected duplicate filter and gap detector reduced splits from 96 to 44 and lost 11 event matches. Merges declined from 23 to 20, with no clear improvement per prediction. Two frame-labeled action datasets also showed that fewer splits can come with more merges.
+
+[Full benchmark and holdouts](experiments/bounds/README.md) · [Split and merge chart](experiments/bounds/structure.png) · [Timings CSV](experiments/bounds/timing.csv) · [Repeated events CSV](experiments/bounds/structure.csv)
+
+## First visual pilot
 
 **The search usually found the right moment.** A top-three hit was centered inside a labeled event on **183 of 202** development queries. The harder task was finding both edges.
 
@@ -16,7 +26,7 @@ This is a within-clip visual benchmark on QVHighlights training sources using **
 
 ## Methods in order of priority
 
-This was the initial implementation order. The first pilot favors **M2**. M4 and M5 are still proposals.
+This was the initial implementation order. The first pilot favored **M2**. The boundary experiment tested a small learned model for M4. QD-DETR and M5 remain proposals.
 
 | Rank | Method | Why try it | What could go wrong |
 |---|---|---|---|
@@ -28,10 +38,12 @@ This was the initial implementation order. The first pilot favors **M2**. M4 and
 
 Handle **quotes, sounds and visible text** on their own timelines. Test aligned transcript search, overlapping audio embeddings and timestamped OCR independently before combining them with vision. A speech detector alone cannot identify a quoted phrase.
 
-## Benchmarks in run order
+## Benchmark inventory
 
 | Benchmark | Verified scope | Question |
 |---|---|---|
+| [Charades-STA](experiments/bounds/README.md) | 2,677 held-out queries from 38 people | Can query-specific timing improve both edges, even after controlling for which moments were found? |
+| [GTEA and 50 Salads](experiments/bounds/actions.json) | 1,425 events, 78 videos, 29 people | Do fewer splits come at the expense of merges or misses? |
 | [QVHighlights](https://github.com/jayleicn/moment_detr/tree/main/data) + [Moment of Untruth](https://github.com/keflanagan/MomentofUntruth) | 1,550 validation queries, 2,803 reference intervals, 3,100 negative query/clip pairs | Can we find separate occurrences and reject the wrong clip? The two-second labels are too coarse for editing precision. |
 | [EPIC-KITCHENS-100](https://github.com/epic-kitchens/epic-kitchens-100-annotations) | 9,668 validation actions in 138 videos, median 1.96 s | Can we localize brief changes and tell opposing actions apart? Narrated action labels are a proxy for user queries. |
 | [TVR-Ranking](https://huggingface.co/axgroup/TVR-Ranking/tree/main/data/TVR_Ranking) | 500 validation queries, 14,382 graded judgments | Can we rank plausible answers across files? 437 queries have grade 3 or 4 matches in multiple videos. |

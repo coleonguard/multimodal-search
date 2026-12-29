@@ -1,6 +1,6 @@
 # Proposed worker interface
 
-Design sketch only. The first benchmark will decide which implementation to ship.
+Design sketch only. The [boundary experiments](../experiments/bounds/README.md) support returning candidate intervals for verification. Precise automatic cuts and repeat handling still need evaluation on the editor’s index.
 
 **Import.** Keep the original on the client. Index time-stamped frame and audio vectors with an asset ID and version. Check whether the existing service retains the individual vectors. Five-second averages alone cannot recover frame order. If only averages exist, re-embed the shortlisted regions locally or rebuild the index. Treat embeddings, OCR and transcripts as sensitive. Keep verbatim text local when required.
 
