@@ -2,13 +2,21 @@
 
 **Problem.** An editor can find a promising five-second clip and still spend most of its context figuring out where to cut. Given a text query over a library, return the correct source, the start and end of each matching event, and just enough evidence for the agent to verify uncertain edges. Some requests have several answers. Others have none.
 
-**First experiment.** Keep the existing 360p, 4 fps EmbeddingGemma 2 index. Replay the same five-second hits through three inexpensive boundary estimators. Measure how often the right occurrence is already in the top three before changing the encoder.
+## First results
 
-[Experiment protocol](experiments/PROTOCOL.md) · [Annotation results](experiments/audit.json) · [Proposed worker interface](prod/README.md)
+**The search usually found the right moment.** A top-three hit was centered inside a labeled event on **183 of 202** development queries. The harder task was finding both edges.
+
+Interval scoring (M2) compares each candidate interval to the frames just outside it. Its first result met the 50% temporal overlap threshold on **97 queries (48.02%)**, versus **77 (38.12%)** for the calibrated 17-second control and **13 (6.44%)** for the original five-second window. Combining all three methods lowered first-result recall to 30.69%.
+
+![First-result and top-three recall at two overlap thresholds for all controls and refiners](experiments/pilot/pilot.png)
+
+This is a within-clip visual benchmark on QVHighlights training sources using **SigLIP 2 at 1 fps**. The production target is the editor's 360p, 4 fps EmbeddingGemma 2 index. Its accuracy, agent costs and edit acceptance are still unmeasured.
+
+[Results, limitations and reproduction](experiments/pilot/README.md) · [Experiment protocol](experiments/PROTOCOL.md) · [Annotation audit](experiments/audit.json) · [Proposed worker interface](prod/README.md)
 
 ## Methods in order of priority
 
-This is an implementation ranking based on expected usefulness, reuse of existing vectors and cost. Model comparisons are pending.
+This was the initial implementation order. The first pilot favors **M2**. M4 and M5 are still proposals.
 
 | Rank | Method | Why try it | What could go wrong |
 |---|---|---|---|
@@ -57,6 +65,6 @@ diff -u experiments/audit.json runs/audit.json
 python3 -m unittest discover -s experiments
 ```
 
-Omit `--download` for offline reuse. Files are checked against [pinned revisions and SHA-256 digests](experiments/sources.json). The pilot contains **202 training queries, 196 clips, 64 source videos and 324 events**. It lists IDs only. Next, obtain the corresponding [authorized media or precomputed features](https://github.com/jayleicn/moment_detr), cache the baseline hits and run the first three methods. A run with released CLIP features is a proxy for an EmbeddingGemma 2 run. No model accuracy or token savings have been measured yet.
+Omit `--download` for offline reuse. Files are checked against [pinned revisions and SHA-256 digests](experiments/sources.json). The pilot contains **202 training queries, 196 clips, 64 source videos and 324 events**. It lists IDs only. To reproduce the model comparison, follow [the pilot instructions](experiments/pilot/README.md#reproduce). The vector cache and checkpoint are separate downloads.
 
 Keep downloaded data, private footage, checkpoints and run logs outside Git. Source terms vary. In particular, the [QVHighlights annotation license](https://github.com/jayleicn/moment_detr/blob/main/data/LICENSE) includes a noncommercial restriction. Track permission for training and deployment separately from benchmark access.

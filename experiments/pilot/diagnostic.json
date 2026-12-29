@@ -1,0 +1,13 @@
+{
+  "queries": 202,
+  "verified_recall_cells": 40,
+  "first_correct_at_4_to_10": 0,
+  "seed_center_top1": 175,
+  "seed_center_top3": 183,
+  "seed_center_top10": 194,
+  "possible_with_any_5s_window": 44,
+  "none_correct_despite_top10_center": 75,
+  "first_correct": 97,
+  "none_correct_no_top10_center": 8,
+  "first_correct_at_2_or_3": 22
+}

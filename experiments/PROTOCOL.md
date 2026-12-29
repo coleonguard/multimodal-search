@@ -1,6 +1,6 @@
 # Evaluation plan
 
-The first decision is whether better boundaries can reduce the agent’s work while keeping usable cuts. All model comparisons, budgets and thresholds below are proposals. The [annotation audit](audit.json) is complete.
+The first decision is whether better boundaries can reduce the agent’s work while keeping usable cuts. The [annotation audit](audit.json) and [first visual pilot](pilot/README.md) are complete. The pilot uses a proxy encoder, with calibration and evaluation on disjoint parts of training. This plan also covers the later production comparison.
 
 ## 1. Reserve evaluation data
 
