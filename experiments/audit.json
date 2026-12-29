@@ -1,0 +1,176 @@
+{
+  "qv_disjoint_source_counts": {
+    "train": 2214,
+    "val": 474,
+    "test": 476
+  },
+  "pilot": {
+    "sources": 64,
+    "clips": 196,
+    "queries": 202,
+    "multiple": 63,
+    "more_than_three": 14,
+    "top3_max_instance_recall_pct": 89.51,
+    "intervals": 324,
+    "median_seconds": 16.0,
+    "context_5s": {
+      "any_in_event_center_pct": 6.79,
+      "ideal_center_pct": 17.28
+    },
+    "context_21s": {
+      "any_in_event_center_pct": 33.95,
+      "ideal_center_pct": 58.64
+    },
+    "context_65s": {
+      "any_in_event_center_pct": 77.16,
+      "ideal_center_pct": 91.98
+    }
+  },
+  "qv_val": {
+    "clips": 1519,
+    "queries": 1550,
+    "multiple": 530,
+    "more_than_three": 136,
+    "top3_max_instance_recall_pct": 83.2,
+    "intervals": 2803,
+    "median_seconds": 16,
+    "context_5s": {
+      "any_in_event_center_pct": 11.63,
+      "ideal_center_pct": 21.87
+    },
+    "context_21s": {
+      "any_in_event_center_pct": 40.31,
+      "ideal_center_pct": 62.11
+    },
+    "context_65s": {
+      "any_in_event_center_pct": 80.31,
+      "ideal_center_pct": 93.54
+    }
+  },
+  "negative_id_pairs": 1550,
+  "negative_ood_pairs": 1550,
+  "charades_timelens": {
+    "clips": 1313,
+    "queries": 3363,
+    "multiple": 0,
+    "more_than_three": 0,
+    "top3_max_instance_recall_pct": 100.0,
+    "intervals": 3363,
+    "median_seconds": 3,
+    "context_5s": {
+      "any_in_event_center_pct": 38.63,
+      "ideal_center_pct": 69.16
+    },
+    "context_21s": {
+      "any_in_event_center_pct": 85.64,
+      "ideal_center_pct": 96.88
+    },
+    "context_65s": {
+      "any_in_event_center_pct": 99.7,
+      "ideal_center_pct": 100.0
+    }
+  },
+  "activitynet_timelens": {
+    "clips": 1455,
+    "queries": 4500,
+    "multiple": 0,
+    "more_than_three": 0,
+    "top3_max_instance_recall_pct": 100.0,
+    "intervals": 4500,
+    "median_seconds": 6.0,
+    "context_5s": {
+      "any_in_event_center_pct": 23.89,
+      "ideal_center_pct": 47.33
+    },
+    "context_21s": {
+      "any_in_event_center_pct": 63.0,
+      "ideal_center_pct": 75.0
+    },
+    "context_65s": {
+      "any_in_event_center_pct": 81.51,
+      "ideal_center_pct": 90.42
+    }
+  },
+  "qvhighlights_timelens": {
+    "clips": 1511,
+    "queries": 1541,
+    "multiple": 0,
+    "more_than_three": 0,
+    "top3_max_instance_recall_pct": 100.0,
+    "intervals": 1541,
+    "median_seconds": 15,
+    "context_5s": {
+      "any_in_event_center_pct": 12.59,
+      "ideal_center_pct": 26.74
+    },
+    "context_21s": {
+      "any_in_event_center_pct": 38.94,
+      "ideal_center_pct": 61.0
+    },
+    "context_65s": {
+      "any_in_event_center_pct": 73.33,
+      "ideal_center_pct": 86.37
+    }
+  },
+  "qv_timelens_shared_clips": 1511,
+  "castella_val": {
+    "recordings": 213,
+    "recordings_with_queries": 178,
+    "declared_caption_count": 357,
+    "queries": 352,
+    "multiple": 183,
+    "more_than_three": 80,
+    "top3_max_instance_recall_pct": 66.7,
+    "intervals": 973,
+    "median_seconds": 4,
+    "context_5s": {
+      "any_in_event_center_pct": 28.98,
+      "ideal_center_pct": 57.14
+    },
+    "context_21s": {
+      "any_in_event_center_pct": 73.07,
+      "ideal_center_pct": 86.23
+    },
+    "context_65s": {
+      "any_in_event_center_pct": 92.39,
+      "ideal_center_pct": 96.4
+    }
+  },
+  "epic_val": {
+    "videos": 138,
+    "participants": 32,
+    "intervals": 9668,
+    "median_seconds": 1.96,
+    "context_5s": {
+      "any_in_event_center_pct": 60.4,
+      "ideal_center_pct": 81.07
+    },
+    "context_21s": {
+      "any_in_event_center_pct": 93.43,
+      "ideal_center_pct": 98.45
+    },
+    "context_65s": {
+      "any_in_event_center_pct": 99.48,
+      "ideal_center_pct": 99.87
+    }
+  },
+  "tvr_ranking_val": {
+    "queries": 500,
+    "judgments": 14382,
+    "queries_with_multiple_grade_3_or_4_videos": 437,
+    "intervals": 13550,
+    "median_seconds": 4.51,
+    "context_5s": {
+      "any_in_event_center_pct": 18.72,
+      "ideal_center_pct": 55.31
+    },
+    "context_21s": {
+      "any_in_event_center_pct": 80.49,
+      "ideal_center_pct": 89.96
+    },
+    "context_65s": {
+      "any_in_event_center_pct": 94.55,
+      "ideal_center_pct": 98.92
+    }
+  }
+}

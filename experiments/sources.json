@@ -1,0 +1,50 @@
+{
+  "qv.train.jsonl": {
+    "url": "https://raw.githubusercontent.com/jayleicn/moment_detr/b7e553ac3b0c898ee6b85e03ee507c064eab89ca/data/highlight_train_release.jsonl",
+    "sha256": "fd28404187468f57cf99242be2963127dc9b4aef26c7de3cb9469569801f2625"
+  },
+  "qv.val.jsonl": {
+    "url": "https://raw.githubusercontent.com/jayleicn/moment_detr/b7e553ac3b0c898ee6b85e03ee507c064eab89ca/data/highlight_val_release.jsonl",
+    "sha256": "f668a1eaea156ec5315e14718999cea043a8cf948d3cafbd8e8d655318c3cd02"
+  },
+  "qv.test.jsonl": {
+    "url": "https://raw.githubusercontent.com/jayleicn/moment_detr/b7e553ac3b0c898ee6b85e03ee507c064eab89ca/data/highlight_test_release.jsonl",
+    "sha256": "0462f0cb582b54913671ba5ebfc325931ffa6d422c60cb72520749fc6d5d05a3"
+  },
+  "qvhl_id_neg_val.jsonl": {
+    "url": "https://raw.githubusercontent.com/keflanagan/MomentofUntruth/ac2adcdd56230a3169adf965fc7926d3ee2784ce/dataset/qvhighlights/indomain/qvhl_id_neg_val.jsonl",
+    "sha256": "b00a3adc033028d5a27b64ba785ec27275830074d7a80857b4f8e8bfa3287ca3"
+  },
+  "qvhl_ood_neg_val.jsonl": {
+    "url": "https://raw.githubusercontent.com/keflanagan/MomentofUntruth/ac2adcdd56230a3169adf965fc7926d3ee2784ce/dataset/qvhighlights/outofdomain/qvhl_ood_neg_val.jsonl",
+    "sha256": "f3a471e897a0f769e61895a4027b2d3eee4925db14fad687c25efb650b6840cd"
+  },
+  "castella.train.json": {
+    "url": "https://raw.githubusercontent.com/line/CASTELLA/9b592efe898e6452631dcea001033009762fe36a/json/en/train.json",
+    "sha256": "0ddbdc2b1cf7afc92c9f47afb04758349f663183777354e40906fe4a7559455d"
+  },
+  "castella.json": {
+    "url": "https://raw.githubusercontent.com/line/CASTELLA/9b592efe898e6452631dcea001033009762fe36a/json/en/val.json",
+    "sha256": "41d98022105ed3c10ff58f7113b431c2ac739393cdd1c1d939a462ef046075fc"
+  },
+  "epic.val.csv": {
+    "url": "https://raw.githubusercontent.com/epic-kitchens/epic-kitchens-100-annotations/ea8b40457a400c3fffa1c7f406ef3dc169cc2522/EPIC_100_validation.csv",
+    "sha256": "35f7932ba0a1127a96cac215a98d35398946f343e3cea9ad6688ed17eee9d75d"
+  },
+  "tvr.val.json": {
+    "url": "https://huggingface.co/axgroup/TVR-Ranking/resolve/ac22a06c092732ab46e6d0ef45ffecd91298bb07/data/TVR_Ranking/val.json",
+    "sha256": "665986cbdb00afa601b5c2184854c20285ee6f6b2d27c1a073bff11e948153ad"
+  },
+  "charades.json": {
+    "url": "https://huggingface.co/datasets/TencentARC/TimeLens-Bench/resolve/5fc78c4b401b2dadf7a3a4355d51d566ff28e0c9/charades-timelens.json",
+    "sha256": "03fce0f6ae7471d7bbaa0e9b86aaee3688d54884aac81a959fd37c4fc7d1cefd"
+  },
+  "activitynet.json": {
+    "url": "https://huggingface.co/datasets/TencentARC/TimeLens-Bench/resolve/5fc78c4b401b2dadf7a3a4355d51d566ff28e0c9/activitynet-timelens.json",
+    "sha256": "75ef9a1c5c62532b6436aa9004cf051fccac9f712b16a9a2dc6c90e7e70f3061"
+  },
+  "qvhighlights.json": {
+    "url": "https://huggingface.co/datasets/TencentARC/TimeLens-Bench/resolve/5fc78c4b401b2dadf7a3a4355d51d566ff28e0c9/qvhighlights-timelens.json",
+    "sha256": "a7f70291a531eaee6efde598c0a1674f0fef05c0a57a01aa3a1f5fb30390189d"
+  }
+}
