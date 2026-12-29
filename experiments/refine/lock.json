@@ -1,0 +1,210 @@
+{
+  "selected": "Tail",
+  "settings": {
+    "Gate": 0.2,
+    "Local": [
+      5,
+      0,
+      2
+    ],
+    "Scan": [
+      5,
+      0,
+      100000.0
+    ],
+    "Balanced": [
+      0.15,
+      0.5
+    ],
+    "tail_seconds": 18,
+    "Tail": [
+      15,
+      6,
+      0.1
+    ]
+  },
+  "uncertain_below": 0.12099027633666992,
+  "calibration": {
+    "5s": {
+      "n": 1552,
+      "center": 46.91,
+      "iou50": 21.26,
+      "iou70": 7.22,
+      "mean_ms": 8305.6,
+      "p95_ms": 24785.0,
+      "mean_start": 8201.7,
+      "mean_end": 8409.5,
+      "p95_start": 24090.0,
+      "p95_end": 25000.0,
+      "both500": 1.22,
+      "both1000": 4.83
+    },
+    "M2": {
+      "n": 1552,
+      "center": 42.4,
+      "iou50": 28.41,
+      "iou70": 13.92,
+      "mean_ms": 8463.8,
+      "p95_ms": 24300.0,
+      "mean_start": 7872.1,
+      "mean_end": 9055.4,
+      "p95_start": 23590.0,
+      "p95_end": 25500.0,
+      "both500": 1.74,
+      "both1000": 4.57
+    },
+    "Anchor": {
+      "n": 1552,
+      "center": 47.23,
+      "iou50": 32.8,
+      "iou70": 13.79,
+      "mean_ms": 8043.6,
+      "p95_ms": 24085.0,
+      "mean_start": 7891.9,
+      "mean_end": 8195.2,
+      "p95_start": 23800.0,
+      "p95_end": 24490.0,
+      "both500": 1.87,
+      "both1000": 6.38
+    },
+    "Query": {
+      "n": 1552,
+      "center": 45.36,
+      "iou50": 32.99,
+      "iou70": 14.82,
+      "mean_ms": 6501.6,
+      "p95_ms": 18017.1,
+      "mean_start": 6184.4,
+      "mean_end": 6818.7,
+      "p95_start": 17969.9,
+      "p95_end": 18044.4,
+      "both500": 1.35,
+      "both1000": 3.8
+    },
+    "Median": {
+      "n": 1552,
+      "center": 47.94,
+      "iou50": 35.95,
+      "iou70": 17.2,
+      "mean_ms": 6376.0,
+      "p95_ms": 18500.0,
+      "mean_start": 6064.8,
+      "mean_end": 6687.2,
+      "p95_start": 18500.0,
+      "p95_end": 18400.0,
+      "both500": 1.8,
+      "both1000": 5.61
+    },
+    "Gate": {
+      "n": 1552,
+      "center": 46.2,
+      "iou50": 34.86,
+      "iou70": 16.24,
+      "mean_ms": 6504.2,
+      "p95_ms": 18344.7,
+      "mean_start": 6215.8,
+      "mean_end": 6792.7,
+      "p95_start": 18465.1,
+      "p95_end": 18086.3,
+      "both500": 1.8,
+      "both1000": 4.57
+    },
+    "Local": {
+      "n": 1552,
+      "center": 46.07,
+      "iou50": 36.02,
+      "iou70": 17.85,
+      "mean_ms": 6387.1,
+      "p95_ms": 18285.0,
+      "mean_start": 6044.1,
+      "mean_end": 6730.1,
+      "p95_start": 17890.0,
+      "p95_end": 18500.0,
+      "both500": 2.26,
+      "both1000": 5.67
+    },
+    "Scan": {
+      "n": 1552,
+      "center": 48.58,
+      "iou50": 37.44,
+      "iou70": 18.49,
+      "mean_ms": 6466.2,
+      "p95_ms": 19085.0,
+      "mean_start": 6220.5,
+      "mean_end": 6711.9,
+      "p95_start": 19400.0,
+      "p95_end": 18635.0,
+      "both500": 2.19,
+      "both1000": 6.44
+    },
+    "Balanced": {
+      "n": 1552,
+      "center": 47.81,
+      "iou50": 35.89,
+      "iou70": 18.11,
+      "mean_ms": 6467.3,
+      "p95_ms": 18584.5,
+      "mean_start": 6214.5,
+      "mean_end": 6720.1,
+      "p95_start": 19059.7,
+      "p95_end": 17976.9,
+      "both500": 2.51,
+      "both1000": 6.51
+    },
+    "Tail": {
+      "n": 1552,
+      "center": 46.78,
+      "iou50": 34.86,
+      "iou70": 17.46,
+      "mean_ms": 6430.5,
+      "p95_ms": 18000.0,
+      "mean_start": 6136.1,
+      "mean_end": 6725.0,
+      "p95_start": 18000.0,
+      "p95_end": 18000.0,
+      "both500": 2.32,
+      "both1000": 5.86
+    }
+  },
+  "grid_sizes": {
+    "Gate": 6,
+    "Local": 30,
+    "Scan": 28,
+    "Balanced": 28,
+    "Tail": 24
+  },
+  "sample": {
+    "videos": 139,
+    "people": 44,
+    "queries": 257
+  },
+  "read": {
+    "radius_s": 1.5,
+    "cost_per_s": 0.025,
+    "min_gain": 0.01
+  },
+  "checks": {
+    "experiments/refine/corpus.py": "84f0afdf2885f3169bbc9ea7fdc266b943dab8e859e042adc56d309ba7c853d6",
+    "experiments/refine/text.py": "f419ffa8862373b5d7a4eb5f59b2035c49dc9bcf97acd03e88115b7673984a23",
+    "experiments/refine/features.py": "45707a6d4919eb5a156a51ec4b970f23a3debc8c5ebf172b807dc58fdc084121",
+    "experiments/refine/edges.py": "0753e34ef32186a719ca660b555671f653908597666393a356f159533b404673",
+    "experiments/refine/policy.py": "3e803a2546bdc92e3938ca7d381947c5976aac202627508a87883a976b13f520",
+    "experiments/refine/local.py": "3ec4a7742727d53e04f39caf751aadb77f6b8b41fddd8aa68f4f21d9a1ffcb25",
+    "experiments/refine/run.py": "a9dd53da8771b10ba1feb2dc83a175cccf0e8c17b2ff850e7f82b796e6a4bcdc",
+    "experiments/refine/reserve.py": "c6d8fa72aa2e86cb6b43497ce5ae7365985fe11d7079e1deb847b66019e4032a",
+    "experiments/refine/groups.py": "dc30c0126582d21a474e799695dfd290b9a6c033a5f31b899d531607476e26fc",
+    "runs/bounds/char2.npz": "11420a45556e90b2d6b59859d5ca78a7a24a02c71872db579a9fca702bbbef30",
+    "runs/bounds/char1.npz": "2344bffc08d6e2f750f1033ceebfa7bf6ec69b77e7408c30fac43410e0ae15e8",
+    "runs/bounds/char0.npz": "72281ecb38686098f8aa0ca3c224fe2ac936d8181a04c54e8cc2306417391f5f",
+    "runs/refine/signals2.npz": "dd8885cce291e834affb45f4b034565c8704e2f8a63cc2945c6e5e53fc4a6428",
+    "runs/refine/signals1.npz": "2876c614583bf8ca86553051b07b0fa49a9d6dbd64fa894e7f10fd86a0fddaba",
+    "runs/refine/signals0.npz": "300971aeaa1da0c6282f7da584bf47d28c0ef174d3bf922ea2dd45693a290c1f",
+    "runs/refine/text.npz": "ca66063dc77b0b7aa17af3bd65eb7735870639f2516f574c6d66fdf1a39d23ed",
+    "runs/refine/raw_test.txt": "fab341679c20b0917173dcffffde367a71113fe63f3a645558cef2ebfbfefb55",
+    "runs/refine/selection.json": "ba10a726b119eaf749394c4577bc4aaeded479aa687daa886d90f24c96067127",
+    "runs/refine/cal.npz": "9ab8522be0f48c1ab1dfd6b827e9424769364e4c052061e4112506c57140238c",
+    "runs/refine/seen.npz": "bc30a245744e6f05acb990e78d2cb747c471605ea7df35c0ce77a9a7ca5618f8",
+    "runs/refine/groups/check.json": "d95c5e7a12e0385dfb9854b0525cb0faf48b9a4c52ba1411bac1a03acc60a9d7",
+    "runs/refine/groups/availability.json": "fa03adc974eb1bde05cea9ed0576a7d3b922c860d8ce591c54f0e75c26e0eba4"
+  }
+}

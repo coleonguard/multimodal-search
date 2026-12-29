@@ -2,6 +2,25 @@
 
 **Problem.** An editor can find a promising five-second clip and still spend most of its context figuring out where to cut. Given a text query over a library, return the correct source, the start and end of each matching event, and just enough evidence for the agent to verify uncertain edges. Some requests have several answers. Others have none.
 
+## Latest results on unseen videos
+
+**Keep the query-aware interval and the original five-second hit.** On 257 fresh Charades-STA queries, the previous model found the moment most often and had the lowest p95 error among 12 methods. The original hit covered 45 of its 120 misses. Choosing correctly between them is the next experiment.
+
+| First result | Moment hit | Span IoU ≥ 50% | Mean edge error | p95 edge error | Both edges within 1 s |
+|---|---:|---:|---:|---:|---:|
+| Original five seconds | 48.64% | 25.29% | 6,882 ms | 20,375 ms | 9.73% |
+| Previous query model | **53.31%** | 36.96% | 5,027 ms | **14,308 ms** | 4.67% |
+| Local scan | 51.36% | 38.52% | **4,980 ms** | 15,005 ms | 8.17% |
+| Model selected on calibration | 49.42% | 36.19% | 5,186 ms | 15,500 ms | 6.61% |
+
+![Which errors come from missing the moment and how much the original candidate adds](experiments/refine/diagnosis.png)
+
+**Extra frames did little here.** A selective 4 fps recheck improved nine edges and worsened nine against the same check at 2 fps. This tests CLIP inside known source clips. The production encoder and agent still need their own benchmark.
+
+**Keep overlapping results visible.** On 206 fresh QVHighlights queries, hiding alternatives reduced visible splits from 86 to 40 and merges from 19 to 13 but lost 17 event matches. The [compact Python helper](prod/intervals.py) retained all 407 candidates with overlap links and used 50.92% fewer result-list tokens. That comparison excludes frames, agent reasoning and the one-time schema.
+
+[Full study](experiments/refine/README.md) · [12-method timing chart](experiments/refine/timing.png) · [Repeated events and token chart](experiments/refine/repeats.png) · [Scores CSV](experiments/refine/metrics.csv) · [Worker example](prod/README.md#compact-intervals)
+
 ## Boundary accuracy and repeated moments
 
 **The query-aware model reduced mean timing error by 27% and p95 by 30%** versus our previous interval scorer on 2,677 held-out Charades-STA queries. Its first result was centered inside the moment 47.52% of the time, up from 41.91%. Both edges were within one second on only 4.63% of queries. A fixed window around the original hit achieved 6.76% on that stricter measure.

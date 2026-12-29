@@ -1,0 +1,223 @@
+{
+  "profile": {
+    "queries": 206,
+    "sources": 64,
+    "events": 369,
+    "multi_queries": 67
+  },
+  "duplicate_screen": [
+    {
+      "max_cosine": 0.9558225870132446,
+      "max_shared_frames": 1
+    },
+    {
+      "max_cosine": 0.9547565579414368,
+      "max_shared_frames": 1
+    }
+  ],
+  "methods": {
+    "Flat": {
+      "events": 369,
+      "matches": 157,
+      "misses": 212,
+      "predictions": 407,
+      "split_refs": 86,
+      "merge_predictions": 19,
+      "r1_50": 57.77,
+      "r3_50": 67.96,
+      "r1_70": 34.95,
+      "r3_70": 43.69,
+      "map50_pct": 51.88,
+      "multi_map50_pct": 29.91,
+      "empty_queries": 0,
+      "f1": 40.46,
+      "extra": 250,
+      "multi_events": 230,
+      "multi_matches": 66,
+      "changed_queries": 0,
+      "total_bytes": 23968,
+      "mean_bytes": 116.35,
+      "restored_lists": 206
+    },
+    "Protect1": {
+      "events": 369,
+      "matches": 140,
+      "misses": 229,
+      "predictions": 336,
+      "split_refs": 40,
+      "merge_predictions": 13,
+      "r1_50": 57.77,
+      "r3_50": 62.62,
+      "r1_70": 34.95,
+      "r3_70": 38.83,
+      "map50_pct": 49.37,
+      "multi_map50_pct": 25.68,
+      "empty_queries": 0,
+      "f1": 39.72,
+      "extra": 196,
+      "multi_events": 230,
+      "multi_matches": 54,
+      "changed_queries": 61,
+      "total_bytes": 20757,
+      "mean_bytes": 100.76,
+      "restored_lists": 206,
+      "paired": {
+        "r1_50": {
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "r1_70": {
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "miou1": {
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "r3_50": {
+          "delta_pp": -5.34,
+          "ci95_pp": [
+            -8.67,
+            -2.46
+          ]
+        },
+        "r3_70": {
+          "delta_pp": -4.85,
+          "ci95_pp": [
+            -7.61,
+            -2.15
+          ]
+        }
+      }
+    },
+    "Protect2": {
+      "events": 369,
+      "matches": 151,
+      "misses": 218,
+      "predictions": 381,
+      "split_refs": 78,
+      "merge_predictions": 19,
+      "r1_50": 57.77,
+      "r3_50": 67.48,
+      "r1_70": 34.95,
+      "r3_70": 43.69,
+      "map50_pct": 51.17,
+      "multi_map50_pct": 28.22,
+      "empty_queries": 0,
+      "f1": 40.27,
+      "extra": 230,
+      "multi_events": 230,
+      "multi_matches": 61,
+      "changed_queries": 24,
+      "total_bytes": 22810,
+      "mean_bytes": 110.73,
+      "restored_lists": 206,
+      "paired": {
+        "r1_50": {
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "r1_70": {
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "miou1": {
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "r3_50": {
+          "delta_pp": -0.49,
+          "ci95_pp": [
+            -1.52,
+            0.0
+          ]
+        },
+        "r3_70": {
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "Protect3": {
+      "events": 369,
+      "matches": 157,
+      "misses": 212,
+      "predictions": 400,
+      "split_refs": 86,
+      "merge_predictions": 19,
+      "r1_50": 57.77,
+      "r3_50": 67.96,
+      "r1_70": 34.95,
+      "r3_70": 43.69,
+      "map50_pct": 51.88,
+      "multi_map50_pct": 29.91,
+      "empty_queries": 0,
+      "f1": 40.83,
+      "extra": 243,
+      "multi_events": 230,
+      "multi_matches": 66,
+      "changed_queries": 7,
+      "total_bytes": 23668,
+      "mean_bytes": 114.89,
+      "restored_lists": 206,
+      "paired": {
+        "r1_50": {
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "r1_70": {
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "miou1": {
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "r3_50": {
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        },
+        "r3_70": {
+          "delta_pp": 0.0,
+          "ci95_pp": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  }
+}

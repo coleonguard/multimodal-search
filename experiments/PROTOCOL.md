@@ -2,6 +2,8 @@
 
 The first decision is whether better boundaries can reduce the agent’s work while keeping usable cuts. The [annotation audit](audit.json), [first visual pilot](pilot/README.md) and [boundary and repeat experiments](bounds/README.md) are complete. The latter use participant holdouts on Charades-STA, fresh source videos on QVHighlights and participant folds on GTEA and 50 Salads. Treat all scored samples as development data for future changes. The pilot uses a proxy encoder, with calibration and evaluation on disjoint parts of training. This plan also covers the later production comparison.
 
+The [confidence and frame-rate study](refine/README.md) used a fresh participant sample from the official Charades-STA test split and a new set of QVHighlights sources. Exclude these scored examples from the next confirmation set. The comparison isolates boundary updates within a known positive clip. Measuring cross-file search, the actual production index and agent verification still requires the editor holdout.
+
 ## 1. Reserve evaluation data
 
 - **Development.** The pilot takes the 64 lowest SHA-256 hashes of `pilot-v1:<source_id>` from QVHighlights train, then all queries and clips for those sources. Use the [README commands](../README.md#reproduce-the-audit) to generate the ID list. Log missing media and failed decodes. Freeze an availability manifest before comparing methods. Report exclusions and do not silently substitute easier examples.

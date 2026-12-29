@@ -1,0 +1,9 @@
+{
+  "training_videos": 8,
+  "frames": 40,
+  "same_clip": 32,
+  "nearest_exact_index": 16,
+  "nearest_within_one_sample": 21,
+  "median_cosine": 0.931056022644043,
+  "min_cosine": 0.7766472101211548
+}

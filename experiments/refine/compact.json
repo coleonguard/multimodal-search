@@ -1,0 +1,32 @@
+{
+  "queries": 206,
+  "hits": 407,
+  "tokenizer": "o200k_base",
+  "once_per_session_schema_tokens": 29,
+  "methods": {
+    "objects": {
+      "bytes": 23968,
+      "tokens": 9718,
+      "per_query": 47.17,
+      "reduction_pct": 0.0
+    },
+    "grouped_heads": {
+      "bytes": 20757,
+      "tokens": 8405,
+      "per_query": 40.8,
+      "reduction_pct": 13.51
+    },
+    "compact": {
+      "bytes": 8909,
+      "tokens": 4628,
+      "per_query": 22.47,
+      "reduction_pct": 52.38
+    },
+    "compact_linked": {
+      "bytes": 9051,
+      "tokens": 4770,
+      "per_query": 23.16,
+      "reduction_pct": 50.92
+    }
+  }
+}
