@@ -4,6 +4,8 @@ The first decision is whether better boundaries can reduce the agent’s work wh
 
 The [confidence and frame-rate study](refine/README.md) used a fresh participant sample from the official Charades-STA test split and a new set of QVHighlights sources. Exclude these scored examples from the next confirmation set. The comparison isolates boundary updates within a known positive clip. Measuring cross-file search, the actual production index and agent verification still requires the editor holdout.
 
+The [two-candidate study](selector/README.md) used a further set of videos from the official Charades-STA test split, with the same training and calibration participants as before. Its new videos and normalized phrases were disjoint from the prior scored sample. Some test participants recur across studies. Exclude both sets of scored videos from future confirmation, and use the [selector reservation](selector/reserve.py) to reconstruct the exclusions.
+
 ## 1. Reserve evaluation data
 
 - **Development.** The pilot takes the 64 lowest SHA-256 hashes of `pilot-v1:<source_id>` from QVHighlights train, then all queries and clips for those sources. Use the [README commands](../README.md#reproduce-the-audit) to generate the ID list. Log missing media and failed decodes. Freeze an availability manifest before comparing methods. Report exclusions and do not silently substitute easier examples.

@@ -2,9 +2,23 @@
 
 **Problem.** An editor can find a promising five-second clip and still spend most of its context figuring out where to cut. Given a text query over a library, return the correct source, the start and end of each matching event, and just enough evidence for the agent to verify uncertain edges. Some requests have several answers. Others have none.
 
-## Latest results on unseen videos
+## Can a second candidate rescue missed moments?
 
-**Keep the query-aware interval and the original five-second hit.** On 257 fresh Charades-STA queries, the previous model found the moment most often and had the lowest p95 error among 12 methods. The original hit covered 45 of its 120 misses. Choosing correctly between them is the next experiment.
+**Keep the previous model as the default and retain the alternative for review.** On 377 new queries from 187 videos, switching candidates and repairing the selected edges gained 11 moment hits and 20 span hits. P95 error rose by 810 ms. On 221 moments at least one second from both ends of the video, the new method lost four hits. The ordered network had no clear advantage over the shuffled control.
+
+| Method | Moment hit | Span IoU ≥ 50% | Mean edge error | p95 edge error | Both edges within 1 s |
+|---|---:|---:|---:|---:|---:|
+| Previous query model | 45.09% | 33.16% | 5,733 ms | 15,739 ms | 4.77% |
+| Select between two candidates | 48.01% | 35.81% | 5,735 ms | 16,565 ms | 7.43% |
+| Select and repair switched edges | 48.01% | 38.46% | 5,676 ms | 16,550 ms | 6.90% |
+
+![Examples of switching candidates with the labeled interval shaded and both errors in milliseconds](experiments/selector/timelines.png)
+
+[Full study](experiments/selector/README.md) · [Model scorecard](experiments/selector/scorecard.png) · [Clip position](experiments/selector/location.png) · [Paired comparisons](experiments/selector/contrasts.png) · [Metrics CSV](experiments/selector/metrics.csv)
+
+## Previous confidence and frame-rate study
+
+**Keep both candidate intervals available.** On 257 Charades-STA queries, the previous model found the moment most often and had the lowest p95 error among 12 methods. The original five-second hit covered 45 of its 120 misses. This motivated the selector experiment above.
 
 | First result | Moment hit | Span IoU ≥ 50% | Mean edge error | p95 edge error | Both edges within 1 s |
 |---|---:|---:|---:|---:|---:|
@@ -13,7 +27,7 @@
 | Local scan | 51.36% | 38.52% | **4,980 ms** | 15,005 ms | 8.17% |
 | Model selected on calibration | 49.42% | 36.19% | 5,186 ms | 15,500 ms | 6.61% |
 
-![Which errors come from missing the moment and how much the original candidate adds](experiments/refine/diagnosis.png)
+[How much the original candidate adds on the 257-query sample](experiments/refine/diagnosis.png)
 
 **Extra frames did little here.** A selective 4 fps recheck improved nine edges and worsened nine against the same check at 2 fps. This tests CLIP inside known source clips. The production encoder and agent still need their own benchmark.
 
