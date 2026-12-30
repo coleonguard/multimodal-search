@@ -1,121 +1,118 @@
-# Multimodal search
+# Multimodal Search
 
-## Top-3 hit rate rose from 61.8% to 97.1%
+Find a moment in a video from a text description. This project evaluates how often search methods find the requested event and how precisely they estimate its start and end times. The included Python helper selects distinct previews for a video editor while preserving the original ranking and media.
 
-**The right moment appeared in the top three for 33 of 34 queries, up from 21 of 34 (+35.3 percentage points).** Keeping the first result and spacing preview midpoints at least four seconds apart recovered 12 misses without losing a hit.
+[Python helper](prod/intervals.py) · [See an example](#preview-example) · [Run the helper](#run-the-preview-helper) · [Compare methods](#benchmark) · [Inspect the data](#training-and-test-data) · [Reproduce the results](#reproduce-the-results)
 
-We tested 34 held-out queries across 11 Charades-STA videos. Each search ran within the correct video. A hit means a result’s midpoint fell inside the labeled moment. The reconstructed EmbeddingGemma 2 baseline averages five seconds of frames and advances one second at a time.
+The experiments cover visual search within a known source video. The [proposed worker interface](prod/README.md) describes how an editor could use the results. Cross-file search, audio retrieval, on-screen text and verification by the editing agent remain separate evaluation tasks.
 
-| Method | **Top-3 hit rate** | First hit | Span hit | Mean error | P95 error | Both edges ≤ 1 s |
+## Preview example
+
+Five-second windows that start one second apart share four seconds of footage. A search can therefore return three high-scoring previews of almost the same action.
+
+[![Three overlapping search results miss the labeled moment from 8.00 to 16.10 seconds. Spacing the previews keeps the first result and moves two midpoints inside the reference.](experiments/retrieve/shortlist.png)](experiments/retrieve/README.md)
+
+In this example, the shaded region marks the labeled event from **8.00 to 16.10 seconds**. Each dot marks the midpoint of a returned window. The first preview starts at 17 seconds in both rows. Spacing the alternatives places the second midpoint at 15.5 seconds and the third at 8.5 seconds. The three previews cover 14 seconds of distinct footage, up from seven.
+
+## Run the preview helper
+
+Run this example from the repository root with Python 3.12. The [helper](prod/intervals.py) uses only the standard library. The example uses the windows above with illustrative scores.
+
+```python
+from prod.intervals import Hit, preview_ranks
+
+hits = [
+    Hit(17000, 22000, 0.94),
+    Hit(16000, 21000, 0.92),
+    Hit(15000, 20000, 0.91),
+    Hit(13000, 18000, 0.86),
+    Hit(6000, 11000, 0.79),
+]
+
+ranks = preview_ranks(hits, limit=3, min_gap_ms=4000)
+print(ranks)  # [1, 4, 5]
+```
+
+Pass the full list in score order for one version of one video. Each `Hit` contains a start time, an end time and a score. Times are in milliseconds relative to the source. The end is exclusive.
+
+The helper returns one-based ranks into the input list. It keeps the first result and accepts another only when its midpoint is far enough from every selected midpoint. Fewer than three results can qualify. For requests such as “find every occurrence,” retain the complete list and use [overlap links](prod/README.md#compact-intervals) to identify related candidates.
+
+## How retrieval works
+
+1. **Index frames.** The reconstructed baseline samples 360p video at 4 fps. EmbeddingGemma 2 produces a separate vector for each frame.
+2. **Rank windows.** The [baseline search](experiments/retrieve/rank.py) averages 20 consecutive frame vectors per five-second window. It ranks windows by cosine similarity to the text query. The main comparison advances one second at a time.
+3. **Select previews or estimate boundaries.** Preview spacing changes which alternatives the editor sees. The multi-scale method scores intervals from 2 to 24 seconds. The [learned ranker](experiments/retrieve/learned.py) also uses evidence near each boundary and estimates of event position and duration from the query.
+
+The preview helper accepts results from an existing index. The research pipeline for encoding and ranking videos lives under [experiments/retrieve/](experiments/retrieve/).
+
+## Benchmark
+
+A **top-3 hit** means at least one of the first three preview midpoints falls inside the labeled event. A **first hit** applies the same test to the first result. A **span hit** requires the first interval to overlap the reference with a temporal intersection over union of at least 0.50.
+
+Mean and P95 errors pool absolute start and end errors from every first result, including misses. The final column counts queries where both boundaries fall within one second of the reference.
+
+### Paired comparison
+
+All methods below used the same 34 held-out Charades-STA queries from 11 videos. The baseline follows the described indexing method. The deployed worker’s exact window step and model settings remain unverified.
+
+| Method | Top-3 hit rate | First hit | Span hit | Mean error | P95 error | Both edges ≤ 1 s |
 |---|---:|---:|---:|---:|---:|---:|
-| Baseline · 1 s step | **61.8% (21/34)** | 16/34 | 9/34 | 6,924 ms | 15,115 ms | 0/34 |
-| **Spaced alternatives · 1 s step** | **97.1% (33/34)** | 16/34 | 9/34 | 6,924 ms | 15,115 ms | 0/34 |
-| Baseline · 5 s step | 100.0% (34/34) | 17/34 | 3/34 | 6,787 ms | 16,255 ms | 1/34 |
-| Earlier CLIP query model | — | 22/34 | 16/34 | 4,375 ms | 13,925 ms | 0/34 |
+| Baseline, 1 s step | 61.8% (21/34) | 16/34 | 9/34 | 6,924 ms | 15,115 ms | 0/34 |
+| Spaced previews, 1 s step | **97.1% (33/34)** | 16/34 | 9/34 | 6,924 ms | 15,115 ms | 0/34 |
+| Baseline, 5 s step | 100% (34/34) | 17/34 | 3/34 | 6,787 ms | 16,255 ms | 1/34 |
+| CLIP query model | — | 22/34 | 16/34 | 4,375 ms | 13,925 ms | 0/34 |
 | Gemma multi-scale with text prior | 85.3% (29/34) | 13/34 | 9/34 | 5,969 ms | 14,408 ms | 1/34 |
 | InternVideo2 with learned ranker | 94.1% (32/34) | 23/34 | 19/34 | 4,132 ms | 13,730 ms | 5/34 |
 
-The first result stayed the same on all 34 queries. Span hits require at least 50% temporal intersection over union. Timing includes misses.
+At a one-second step, spacing the previews recovered 12 missed moments and preserved all 21 previous hits. The paired increase was 35.3 percentage points (95% interval +14.8 to +52.6). The first result stayed unchanged. Average footage covered by the previews increased from 8.2 to 13.6 seconds. Actual viewing time was not measured.
 
-The previews covered **13.6 seconds** of distinct footage on average, up from **8.2 seconds**. The deployed step is unverified. At a five-second step, the baseline already reached 34/34 top-three hits on these short clips.
+With a five-second step, the baseline placed all 34 moments in the top three. Only three first results met the span threshold. The CLIP query model returns one interval, so its top-3 rate is omitted.
 
-![The first three windows for one query, before and after spacing their midpoints](experiments/retrieve/shortlist.png)
+### Larger comparison
 
-**Larger check with InternVideo2.** Spacing the previews raised the top-3 hit rate from **75.4% to 89.0%** on 556 queries across 293 videos, including the smaller sample. The learned ranker reduced mean boundary error from 5,309 to 4,528 ms versus the five-second control on these features. It placed both edges within one second on 15.29% of queries. The change in p95 was inconclusive.
+These methods use the same InternVideo2 video features and a fitted projection from CLIP text vectors. The 556-query sample includes the 34 queries above. The five-second control here uses InternVideo2 throughout.
 
-[Full experiment](experiments/retrieve/README.md) · [Scorecard](experiments/retrieve/scorecard.png) · [Timing](experiments/retrieve/timing.png) · [Example cuts](experiments/retrieve/timelines.png) · [Results CSV](experiments/retrieve/metrics.csv) · [Optional preview helper](prod/README.md#optional-preview-spacing)
+| Method | Top-3 hit rate | First hit | Span hit | Mean error | P95 error | Both edges ≤ 1 s |
+|---|---:|---:|---:|---:|---:|---:|
+| Five-second control | 75.36% | 64.21% | 37.95% | 5,309 ms | 17,245 ms | 8.99% |
+| Spaced previews | **89.03%** | 64.21% | 37.95% | 5,309 ms | 17,245 ms | 8.99% |
+| Multi-scale with text prior | 87.59% | 63.85% | 54.32% | 4,599 ms | 17,200 ms | 10.07% |
+| Learned ranker | 87.59% | 67.45% | 52.88% | 4,528 ms | 16,490 ms | 15.29% |
 
-## What the editor needs
+Spacing the previews gained 83 top-3 hits and lost seven. The learned ranker reduced mean boundary error by 781 ms relative to the five-second control (95% interval 445 to 1,083 ms lower). The P95 change was uncertain. Even with the learned ranker, only 85 of 556 first results placed both boundaries within one second of the reference.
 
-An editor can find a promising five-second clip and still spend most of its context figuring out where to cut. Given a text query over a library, return the correct source, the start and end of each matching event, and just enough evidence for the agent to verify uncertain edges. Some requests have several answers. Others have none.
+[![Share of queries with both boundaries inside each timing tolerance, with paired uncertainty intervals for mean and P95 error](experiments/retrieve/timing.png)](experiments/retrieve/results.json)
 
-## Can a second candidate rescue missed moments?
+[All methods](experiments/retrieve/scorecard.png) · [Example boundaries](experiments/retrieve/timelines.png) · [Metrics CSV](experiments/retrieve/metrics.csv) · [Paired comparisons](experiments/retrieve/results.json)
 
-**Keep the previous model as the default and retain the alternative for review.** On 377 new queries from 187 videos, switching candidates and repairing the selected edges gained 11 moment hits and 20 span hits. P95 error rose by 810 ms. On 221 moments at least one second from both ends of the video, the new method lost four hits. The ordered network had no clear advantage over the shuffled control.
+## Training and test data
 
-| Method | Moment hit | Span IoU ≥ 50% | Mean edge error | p95 edge error | Both edges within 1 s |
-|---|---:|---:|---:|---:|---:|
-| Previous query model | 45.09% | 33.16% | 5,733 ms | 15,739 ms | 4.77% |
-| Select between two candidates | 48.01% | 35.81% | 5,735 ms | 16,565 ms | 7.43% |
-| Select and repair switched edges | 48.01% | 38.46% | 5,676 ms | 16,550 ms | 6.90% |
+| Charades-STA sample | Queries | Videos | Participants |
+|---|---:|---:|---:|
+| Training | 4,695 | 2,680 | 110 |
+| Calibration | 1,552 | 808 | 35 |
+| Held-out evaluation | 556 | 293 | 20 |
+| Paired subset of the evaluation | 34 | 11 | 11 |
 
-![Examples of switching candidates with the labeled interval shaded and both errors in milliseconds](experiments/selector/timelines.png)
+Training, calibration and evaluation used separate participants. The [reservation script](experiments/retrieve/panel.py) excludes videos from previous test rounds and normalized query duplicates. Some evaluation participants appeared in earlier tests on other footage. The [duplicate checks](experiments/retrieve/bridge.py) excluded four of 297 reserved videos.
 
-[Full study](experiments/selector/README.md) · [Model scorecard](experiments/selector/scorecard.png) · [Clip position](experiments/selector/location.png) · [Paired comparisons](experiments/selector/contrasts.png) · [Metrics CSV](experiments/selector/metrics.csv)
+The paired subset contains one clip per qualifying participant. Each clip lasts 12 to 28 seconds and has at least two queries. Three previews can cover much of a short recording. The study reports [results for interior events](experiments/retrieve/results.json) separately and estimates uncertainty with 2,000 paired bootstrap samples of whole participants. Annotation times may differ from an editor’s preferred cuts.
 
-## Previous confidence and frame-rate study
+<details>
+<summary>Additional datasets and reference durations</summary>
 
-**Keep both candidate intervals available.** On 257 Charades-STA queries, the previous model found the moment most often and had the lowest p95 error among 12 methods. The original five-second hit covered 45 of its 120 misses. This motivated the selector experiment above.
+The [annotation audit](experiments/audit.json) measures the scope of benchmark datasets. The tables above use Charades-STA alone.
 
-| First result | Moment hit | Span IoU ≥ 50% | Mean edge error | p95 edge error | Both edges within 1 s |
-|---|---:|---:|---:|---:|---:|
-| Original five seconds | 48.64% | 25.29% | 6,882 ms | 20,375 ms | 9.73% |
-| Previous query model | **53.31%** | 36.96% | 5,027 ms | **14,308 ms** | 4.67% |
-| Local scan | 51.36% | 38.52% | **4,980 ms** | 15,005 ms | 8.17% |
-| Model selected on calibration | 49.42% | 36.19% | 5,186 ms | 15,500 ms | 6.61% |
-
-[How much the original candidate adds on the 257-query sample](experiments/refine/diagnosis.png)
-
-**Extra frames did little here.** A selective 4 fps recheck improved nine edges and worsened nine against the same check at 2 fps. This tests CLIP inside known source clips. The [later reconstruction](experiments/retrieve/README.md) tests the proposed encoder settings. The deployed worker and agent still need a direct benchmark.
-
-**Keep overlapping results visible.** On 206 fresh QVHighlights queries, hiding alternatives reduced visible splits from 86 to 40 and merges from 19 to 13 but lost 17 event matches. The [compact Python helper](prod/intervals.py) retained all 407 candidates with overlap links and used 50.92% fewer result-list tokens. That comparison excludes frames, agent reasoning and the one-time schema.
-
-[Full study](experiments/refine/README.md) · [12-method timing chart](experiments/refine/timing.png) · [Repeated events and token chart](experiments/refine/repeats.png) · [Scores CSV](experiments/refine/metrics.csv) · [Worker example](prod/README.md#compact-intervals)
-
-## Boundary accuracy and repeated moments
-
-**The query-aware model reduced mean timing error by 27% and p95 by 30%** versus our previous interval scorer on 2,677 held-out Charades-STA queries. Its first result was centered inside the moment 47.52% of the time, up from 41.91%. Both edges were within one second on only 4.63% of queries. A fixed window around the original hit achieved 6.76% on that stricter measure.
-
-![Moment hits, span hits, boundary errors, shared hits and accuracy by tolerance](experiments/bounds/timing.png)
-
-**Keep the original hits available.** On 211 fresh QVHighlights queries, the selected duplicate filter and gap detector reduced splits from 96 to 44 and lost 11 event matches. Merges declined from 23 to 20, with no clear improvement per prediction. Two frame-labeled action datasets also showed that fewer splits can come with more merges.
-
-[Full benchmark and holdouts](experiments/bounds/README.md) · [Split and merge chart](experiments/bounds/structure.png) · [Timings CSV](experiments/bounds/timing.csv) · [Repeated events CSV](experiments/bounds/structure.csv)
-
-## First visual pilot
-
-**The search usually found the right moment.** A top-three hit was centered inside a labeled event on **183 of 202** development queries. The harder task was finding both edges.
-
-Interval scoring (M2) compares each candidate interval to the frames just outside it. Its first result met the 50% temporal overlap threshold on **97 queries (48.02%)**, versus **77 (38.12%)** for the calibrated 17-second control and **13 (6.44%)** for the original five-second window. Combining all three methods lowered first-result recall to 30.69%.
-
-![First-result and top-three recall at two overlap thresholds for all controls and refiners](experiments/pilot/pilot.png)
-
-This is a within-clip visual benchmark on QVHighlights training sources using **SigLIP 2 at 1 fps**. The production target is the editor's 360p, 4 fps EmbeddingGemma 2 index. The [later study](experiments/retrieve/README.md) reconstructs this baseline. Worker accuracy, agent costs and edit acceptance still require an editor-side test.
-
-[Results, limitations and reproduction](experiments/pilot/README.md) · [Experiment protocol](experiments/PROTOCOL.md) · [Annotation audit](experiments/audit.json) · [Proposed worker interface](prod/README.md)
-
-## Methods in order of priority
-
-This was the initial implementation order. The first pilot favored **M2**. The boundary experiment tested a small learned model for M4. QD-DETR and M5 remain proposals.
-
-| Rank | Method | Why try it | What could go wrong |
-|---|---|---|---|
-| 1 | **Adaptive thresholds** | Score the ordered frames against the query. Grow each strong peak until the evidence drops. Cheap, with natural support for repeated events. | A flat or noisy signal can trigger false positives. Calibrate rejection separately. |
-| 2 | **Variable-length interval scoring** | Compare average evidence inside each proposed interval with its immediate surroundings. Prefix sums make many start/end choices inexpensive. | A long static scene can hide a subtle action. |
-| 3 | **Visual anchor refinement** | Use the strongest matching frame as a visual reference to sharpen each edge. Test alone and with the first two methods. | The same object may be visible before and after an action. |
-| 4 | **Query-dependent boundary model** | Test QD-DETR with its expected inputs as a learned comparison. Train a small alternative on the current vectors only if justified. | Feature extraction, domain shift and training data can dominate the result. |
-| 5 | **Selective ordered-clip verification** | Consult a video model for ambiguous cases such as picking up versus putting down the same object. | Adds latency and tokens. Compare its cost against sending the agent a few frames. |
-
-Handle **quotes, sounds and visible text** on their own timelines. Test aligned transcript search, overlapping audio embeddings and timestamped OCR independently before combining them with vision. A speech detector alone cannot identify a quoted phrase.
-
-## Benchmark inventory
-
-| Benchmark | Verified scope | Question |
+| Dataset | Scope | Evaluation task |
 |---|---|---|
-| [Charades-STA](experiments/bounds/README.md) | 2,677 held-out queries from 38 people | Can query-specific timing improve both edges, even after controlling for which moments were found? |
-| [GTEA and 50 Salads](experiments/bounds/actions.json) | 1,425 events, 78 videos, 29 people | Do fewer splits come at the expense of merges or misses? |
-| [QVHighlights](https://github.com/jayleicn/moment_detr/tree/main/data) + [Moment of Untruth](https://github.com/keflanagan/MomentofUntruth) | 1,550 validation queries, 2,803 reference intervals, 3,100 negative query/clip pairs | Can we find separate occurrences and reject the wrong clip? The two-second labels are too coarse for editing precision. |
-| [EPIC-KITCHENS-100](https://github.com/epic-kitchens/epic-kitchens-100-annotations) | 9,668 validation actions in 138 videos, median 1.96 s | Can we localize brief changes and tell opposing actions apart? Narrated action labels are a proxy for user queries. |
-| [TVR-Ranking](https://huggingface.co/axgroup/TVR-Ranking/tree/main/data/TVR_Ranking) | 500 validation queries, 14,382 graded judgments | Can we rank plausible answers across files? 437 queries have grade 3 or 4 matches in multiple videos. |
-| [CASTELLA](https://github.com/line/CASTELLA) | 352 English validation queries, 973 sound intervals | Can we retrieve sound events without a visible cue? |
-| [TimeLens-Bench](https://huggingface.co/datasets/TencentARC/TimeLens-Bench) | 3,363 Charades, 4,500 ActivityNet and 1,541 QVHighlights queries | Do results change with annotation conventions and event lengths? |
-| Editor holdout | To collect separately | Do real cuts improve? Measure boundary error, acceptance and agent cost against blinded human references. |
+| [GTEA and 50 Salads](experiments/bounds/actions.json) | 1,425 events in 78 videos from 29 people | Splits, merges and misses |
+| [QVHighlights](https://github.com/jayleicn/moment_detr/tree/main/data) and [Moment of Untruth](https://github.com/keflanagan/MomentofUntruth) | 1,550 validation queries, 2,803 reference intervals and 3,100 negative query–clip pairs | Repeated moments and queries with no match |
+| [EPIC-KITCHENS-100](https://github.com/epic-kitchens/epic-kitchens-100-annotations) | 9,668 validation actions in 138 videos | Short actions and opposing movements |
+| [TVR-Ranking](https://huggingface.co/axgroup/TVR-Ranking/tree/main/data/TVR_Ranking) | 500 validation queries and 14,382 graded judgments | Ranking matches across files |
+| [CASTELLA](https://github.com/line/CASTELLA) | 352 English validation queries and 973 sound intervals | Sound events without visible cues |
+| [TimeLens-Bench](https://huggingface.co/datasets/TencentARC/TimeLens-Bench) | 3,363 Charades, 4,500 ActivityNet and 1,541 QVHighlights queries | Sensitivity to annotation conventions |
 
-The holdout needs to be reserved **before** development. [AMI](https://groups.inf.ed.ac.uk/ami/corpus/transcription.shtml) for spoken quotes and [Ego4D NLQ](https://ego4d-data.org/docs/benchmarks/episodic-memory/) for long footage are follow-ups. These two are outside the current audit.
-
-## How much context should the worker read?
-
-The table shows the fraction of **individual reference intervals** that fit in a perfectly centered search region. This only measures duration. A real search can miss the event or put its peak near an edge.
+Each percentage below is the share of labeled intervals short enough to fit entirely within a window of the given length, assuming perfect centering. This estimates how much context a worker may need before it can locate both boundaries.
 
 | Validation references | 5 s | 21 s | 65 s |
 |---|---:|---:|---:|
@@ -124,19 +121,35 @@ The table shows the fraction of **individual reference intervals** that fit in a
 | CASTELLA sounds | 57.14% | 86.23% | 96.40% |
 | QVHighlights moments | 21.87% | 62.11% | 93.54% |
 
-Start with the five-second hit plus eight seconds of vector context on each side. Expand toward active edges. Keep these vectors inside the worker. The agent receives only ranked bounds and evidence. [The protocol](experiments/PROTOCOL.md) specifies how to test this hypothesis.
+</details>
 
-## Reproduce the audit
+## Reproduce the results
 
-Python 3.10+ and the standard library are sufficient. Run from the repository root. The download reads about 13 MB of public annotations. It fetches no video, audio or checkpoints. The QVHighlights test file contains IDs and queries with no answer labels.
+The [retrieval study](experiments/retrieve/README.md#reproduce) lists the dependencies, data preparation, model downloads and scoring commands for Python 3.12 and FFmpeg. The [calibration record](experiments/retrieve/lock.json) contains the chosen settings and input checksums. The repository includes aggregate results and figures. Full inference requires the external video and feature archives.
+
+### Reproduce the audit
+
+The annotation audit runs with Python 3.10 or newer and the standard library. Run from the repository root. The download retrieves about 13 MB of public annotations. Omit `--download` to reuse a populated cache.
 
 ```sh
 mkdir -p runs
 python3 experiments/audit.py --download --pilot runs/pilot.jsonl > runs/audit.json
 diff -u experiments/audit.json runs/audit.json
-python3 -m unittest discover -s experiments
+python3 -m unittest discover -s experiments -p 'test_audit.py'
 ```
 
-Omit `--download` for offline reuse. Files are checked against [pinned revisions and SHA-256 digests](experiments/sources.json). The pilot contains **202 training queries, 196 clips, 64 source videos and 324 events**. It lists IDs only. To reproduce the model comparison, follow [the pilot instructions](experiments/pilot/README.md#reproduce). The vector cache and checkpoint are separate downloads.
+### Experiment archive
 
-Keep downloaded data, private footage, checkpoints and run logs outside Git. Source terms vary. In particular, the [QVHighlights annotation license](https://github.com/jayleicn/moment_detr/blob/main/data/LICENSE) includes a noncommercial restriction. Track permission for training and deployment separately from benchmark access.
+| Study | Evaluation | Resources |
+|---|---|---|
+| [Video moment retrieval](experiments/retrieve/README.md) | Preview spacing, video encoders and interval ranking | [Scores](experiments/retrieve/metrics.csv) · [Examples](experiments/retrieve/timelines.png) |
+| [Candidate selection](experiments/selector/README.md) | Switching between two predictions and adjusting their edges on 377 queries | [Decisions](experiments/selector/timelines.png) · [Clip position](experiments/selector/location.png) · [Scores](experiments/selector/metrics.csv) |
+| [Frame rate and verification](experiments/refine/README.md) | Selective 4 fps checks on 257 queries and repeated events on QVHighlights | [Timing](experiments/refine/timing.png) · [Repeated events](experiments/refine/repeats.png) · [Scores](experiments/refine/metrics.csv) |
+| [Boundary estimation](experiments/bounds/README.md) | Timing on 2,677 queries and split and merge errors on three datasets | [Timing](experiments/bounds/timing.png) · [Split and merge errors](experiments/bounds/structure.png) |
+| [Visual pilot](experiments/pilot/README.md) | Five-second retrieval and interval scoring on 202 development queries | [Comparison](experiments/pilot/pilot.png) · [Reproduction](experiments/pilot/README.md#reproduce) |
+
+## Sources and use
+
+The [evaluation protocol](experiments/PROTOCOL.md) describes the planned comparisons and holdout procedure. The [annotation audit](experiments/audit.json) and [source manifest](experiments/sources.json) record dataset coverage, revisions and checksums.
+
+The visual retrieval study uses [Charades-STA](https://github.com/jiyanggao/TALL), [EmbeddingGemma 2](https://gemma.ai/models/embeddinggemma/model-card-v2/) and [cached InternVideo2 features](https://huggingface.co/datasets/cg1177/charade_sta_internvideo2_videoclip_1b_w1s/tree/2378c8a05383efdbfd39ed267006f25088712685). The [QVHighlights annotation license](https://github.com/jayleicn/moment_detr/blob/main/data/LICENSE) includes a noncommercial restriction. Review each source’s terms before training or deployment. Keep downloaded media, private recordings, model weights and run logs outside Git.

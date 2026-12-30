@@ -44,7 +44,7 @@ def scorecard(result):
         ax,
         txt,
         "01",
-        f"Top-3 hit rate   ·   {a['results']['all']['Baseline']['top3']:.1f}% baseline → {a['results']['all']['Diverse']['top3']:.1f}% spaced",
+        "Moment retrieval and boundary accuracy",
         "Each query searches one known video. A hit means the predicted midpoint falls inside the labeled moment.",
     )
     band(ax, 50, 183, 15, 15, BLUE)
@@ -415,7 +415,7 @@ def shortlist(result, pred, index):
         ax,
         txt,
         "04",
-        f"Top-3 hit rate rose from {before['top3']:.1f}% to {after['top3']:.1f}%",
+        "Preview spacing and search coverage",
         "Spacing preview midpoints at least four seconds apart kept the first result unchanged. Both runs used a one-second step.",
     )
     change = 100 * (sep.mean() - raw.mean())

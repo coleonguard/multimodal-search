@@ -1,23 +1,17 @@
-# Video moment retrieval
+# Video Moment Retrieval
 
-## Top-3 hit rate rose from 61.8% to 97.1%
+This study evaluates text queries within a known source video. It compares the first result, the set of up to three previews and the accuracy of the proposed start and end times. The paired comparison uses the same 34 queries for every model. The larger comparison uses InternVideo2 features for 556 queries, including those 34.
 
-**The right moment appeared in the top three for 33 of 34 queries, up from 21 of 34 (+35.3 percentage points).** Keeping the first result and spacing preview midpoints at least four seconds apart recovered 12 misses without losing a hit.
+[Methods](#three-comparisons) · [Evaluation data](#holdout-and-scope) · [Preview example](shortlist.png) · [Boundary accuracy](timing.png) · [Metrics CSV](metrics.csv) · [Paired results](results.json) · [Reproduce the study](#reproduce)
 
-We tested 34 held-out queries across 11 Charades-STA videos. Each search ran within the correct video. A hit means a result’s midpoint fell inside the labeled moment. The reconstructed EmbeddingGemma 2 baseline averages five seconds of frames and advances one second at a time.
+## Paired comparison
 
-The alternatives covered 13.6 seconds of distinct footage on average, up from 8.2. A five-second step already found all 34 moments in the baseline’s top three. The deployed step is unknown.
+The reconstructed baseline averages five seconds of EmbeddingGemma 2 frame vectors per window and advances one second at a time. The spaced variant keeps the first result and selects alternatives whose midpoints are at least four seconds apart. The exact step in the deployed worker is unknown.
 
-[Paired scorecard](scorecard.png) · [Backup choices](shortlist.png) · [Timing accuracy](timing.png) · [Examples](timelines.png) · [Metrics CSV](metrics.csv) · [Paired intervals and subgroups](results.json) · [Calibration lock](lock.json)
-
-![Direct and larger-panel retrieval accuracy with timing errors](scorecard.png)
-
-## Results on the same 34 queries
-
-| Method | **Top-3 hit rate** | First hit | Span hit | Mean error | P95 error | Both edges ≤ 1 s |
+| Method | Top-3 hit rate | First hit | Span hit | Mean error | P95 error | Both edges ≤ 1 s |
 |---|---:|---:|---:|---:|---:|---:|
 | Baseline · 1 s step | **61.8% (21/34)** | 16/34 | 9/34 | 6,924 ms | 15,115 ms | 0/34 |
-| **Spaced alternatives · 1 s step** | **97.1% (33/34)** | 16/34 | 9/34 | 6,924 ms | 15,115 ms | 0/34 |
+| Spaced alternatives · 1 s step | **97.1% (33/34)** | 16/34 | 9/34 | 6,924 ms | 15,115 ms | 0/34 |
 | Baseline · 5 s step | 100.0% (34/34) | 17/34 | 3/34 | 6,787 ms | 16,255 ms | 1/34 |
 | Earlier CLIP query model | — | 22/34 | 16/34 | 4,375 ms | 13,925 ms | 0/34 |
 | Gemma multi-scale with text prior | 85.3% (29/34) | 13/34 | 9/34 | 5,969 ms | 14,408 ms | 1/34 |
@@ -29,13 +23,13 @@ The alternatives covered 13.6 seconds of distinct footage on average, up from 8.
 
 Only the top-3 column considers alternatives. Span hits require temporal intersection over union of at least 0.50. We processed all 1,041 Gemma frames, 133 joint blocks and 34 queries across 11 videos from 11 participants. All direct videos passed both duplicate checks. A 250 ms stride found 20 top-three hits and removing the query prefix found 21. These sensitivity runs are in the [CSV](metrics.csv).
 
-**Backup spacing helped retrieval.** Using four seconds of midpoint separation gained 12 top-three hits and lost none against a one-second stride. The paired gain was 35.3 percentage points, with a 95% interval of +14.8 to +52.6. The average union of the three windows grew from 8.2 to 13.6 seconds. A five-second step already placed a midpoint inside all 34 events but achieved 50% span overlap in its top three on only 12 queries. Evenly spaced proposals with no query information achieved 27 midpoint hits in three tries. These short videos reward coverage.
+Spacing preview midpoints by at least four seconds gained 12 top-three hits and lost none against a one-second stride. The paired gain was 35.3 percentage points, with a 95% interval of +14.8 to +52.6. The average union of the three windows grew from 8.2 to 13.6 seconds. A five-second step already placed a midpoint inside all 34 events but achieved 50% span overlap in its top three on only 12 queries. Evenly spaced proposals with no query information achieved 27 midpoint hits in three tries. These short videos reward coverage.
 
-**The preselected Gemma alternative lost first hits.** Multi-scale search with text timing priors gained five and lost eight against the baseline with a one-second step. The mean change was −954 ms (95% interval −2,305 to +661). The observed p95 fell by 708 ms. The matched joint-video comparison yielded 15 first hits for each method. It offers little evidence that joint encoding alone improves the first recommendation.
+Multi-scale search with text timing priors gained five and lost eight against the baseline with a one-second step. The mean change was −954 ms (95% interval −2,305 to +661). The observed p95 fell by 708 ms. The matched joint-video comparison yielded 15 first hits for each method. It offers little evidence that joint encoding alone improves the first recommendation.
 
-**InternVideo2 is worth a larger paired test.** Its learned variant gained nine first hits and lost two against the baseline with a one-second step. The +20.6 percentage point difference has a wide interval of −6.3 to +44.1. Simply pooling the new video vectors for five seconds also found 23 first hits. The ranker’s clearer contribution was better span placement. First-result span hits went from 15 to 19 against that same-feature control. The earlier CLIP query model found 22 first hits. Among 23 interior queries, the earlier model found 15, the new ranker 14 and the baseline 10. The comparison includes different training pipelines, and the small sample cannot establish an encoder winner.
+The InternVideo2 model with a learned ranker gained nine first hits and lost two against the baseline with a one-second step. The +20.6 percentage point difference has a wide interval of −6.3 to +44.1. Simply pooling the new video vectors for five seconds also found 23 first hits. The ranker’s clearer contribution was better span placement. First-result span hits went from 15 to 19 against that same-feature control. The earlier CLIP query model found 22 first hits. Among 23 interior queries, the earlier model found 15, the new ranker 14 and the baseline 10. The comparison includes different training pipelines, and the small sample cannot establish an encoder winner.
 
-## Larger study on 556 queries with InternVideo2
+## Larger comparison with InternVideo2
 
 | Method | First hit | Top-three hit | Span hit | Mean error | P95 error | Both edges ≤ 1 s |
 |---|---:|---:|---:|---:|---:|---:|
@@ -50,9 +44,11 @@ Only the top-3 column considers alternatives. Span hits require temporal interse
 - **First recommendation.** The learned ranker gained 46 first hits and lost 28, a net +3.24 points (95% interval +0.18 to +6.47). It placed both edges within a second on 85 queries, up from 50. Mean error fell by 781 ms (95% interval 445–1,083 ms lower). The p95 change of −755 ms has an interval of −2,000 to +2,100 ms.
 - **Away from clip edges.** On 324 interior queries the learned ranker had 193 first hits versus 182 with five-second pooling. Mean error fell from 5,717 to 4,935 ms, and p95 from 16,600 to 15,965 ms. Spaced backups improved top-three hits from 229 to 288. Of all 556 annotations, 471 were fully covered by the feature timeline. The [full results](results.json) give both sensitivity checks.
 
-**Next decision.** Verify the deployed stride and compare full ranked lists on long takes. If adjacent windows crowd out other actions, try the [opt-in preview helper](../../prod/README.md#optional-preview-spacing) and inspect only the top choice unless verification fails. The strongest test of practical benefit will hold the viewing budget fixed and count correct verified cuts, viewed frames and agent tokens. Keep the existing first result until that comparison is available.
+![Retrieval, span and timing metrics for the paired subset and larger evaluation](scorecard.png)
 
-## What the measures mean
+The [preview helper](../../prod/README.md#optional-preview-spacing) implements the spacing rule. A future evaluation on longer recordings should hold the viewing budget fixed and measure verified cuts, viewed frames and agent tokens.
+
+## Metrics
 
 - **First hit.** The midpoint of the first answer falls inside the annotation, including its start and excluding its end. A long interval can pass this check while giving the editor poor cuts.
 - **Top-three hit.** At least one of up to three complete proposals passes the same midpoint check. This measures what a reviewer could find by inspecting the list. An agent can still choose the wrong one. Each method ranks its own proposals. The earlier Query regressor returns just one.
