@@ -1,36 +1,114 @@
-# Proposed worker interface
+# Multimodal search worker
 
-Proposed API with a [standalone interval helper](#compact-intervals). The [boundary experiments](../experiments/bounds/README.md) support returning candidate intervals for verification. Precise automatic cuts and repeat handling still need evaluation on the editor’s index.
+Search one video from a text query. Copy the `prod/` directory onto the worker's Python path and keep its name. The worker returns candidate intervals for an editor to verify against the source. It runs independently of the experiments and training data.
 
-**Import.** Keep the original on the client. Index time-stamped frame and audio vectors with an asset ID and version. Check whether the existing service retains the individual vectors. Five-second averages alone cannot recover frame order. If only averages exist, re-embed the shortlisted regions locally or rebuild the index. Treat embeddings, OCR and transcripts as sensitive. Keep verbatim text local when required.
+| Input you already have | Entry point | Runtime |
+|---|---|---|
+| Local video and text | [Gemma.index and Gemma.search](encoder.py) | FFmpeg, ffprobe, NumPy, ONNX Runtime and tokenizers |
+| Frame and text vectors in the same embedding space | [VideoIndex](search.py) | NumPy |
+| Ranked time intervals | [preview_ranks and pack](intervals.py) | Python standard library |
 
-**Search.** Return a compact ranked list. Express times as source-relative milliseconds on half-open intervals. Preserve the media timebase internally. This example shows an uncertain visual result for a pickup action.
+## Local setup
+
+Use Python 3.12. Install FFmpeg and ffprobe on the import worker. Run from the directory containing `prod/`.
+
+```sh
+python -m pip install -r prod/requirements.txt
+python -m prod models
+mkdir -p data
+python -m prod index clip.mp4 data/clip_17.v3.npz --asset-id clip_17 --asset-version 3
+python -m prod search data/clip_17.v3.npz "someone opens the door"
+```
+
+Only the `models` command requests model files over the network. It downloads about 542 MB from the [pinned EmbeddingGemma 2 export](https://huggingface.co/onnx-community/embeddinggemma-2-ONNX/tree/daa72c51243991dfcaf9f9137d2c573d8f7790c0) and checks file sizes and SHA-256 digests against [models.py](models.py). Review the model terms before deployment. For an offline worker, run setup on a connected machine and copy `prod/models/` alongside the source. Keep the two ONNX graphs, their external tensor files and the tokenizer together. All three commands accept `--models PATH` for an existing cache.
+
+Use a new output path for each asset version. The CLI refuses to replace files. Querying the saved index needs neither the source video nor FFmpeg. The CLI writes JSON to standard output for indexing and search. Invalid inputs and failed decodes exit with an error.
+
+## Python worker
+
+Keep the model and frequently used indexes in memory across jobs. The encoder lazily loads each verified model once per instance. The search process loads the text path only.
+
+```python
+from prod.encoder import Gemma
+from prod.search import VideoIndex
+
+model = Gemma()
+
+# Import job
+index = model.index("clip.mp4", asset_id="clip_17", asset_version=3)
+index.save("data/clip_17.v3.npz")
+
+# Query worker, possibly on a separate machine
+index = VideoIndex.load("data/clip_17.v3.npz")
+result = model.search(index, "someone opens the door")
+for hit in result["matches"]:
+    print(hit["start_ms"], hit["end_ms"], hit["evidence"]["peak_ms"])
+```
+
+Import streams the first video track in batches of up to eight frames. It uses 4 fps, a 640 × 360 canvas and the 70-token image input used by the [retrieval study](../experiments/retrieve/README.md). Search reuses the pooled vectors. Rebuild the index when the source, encoder or sampling changes.
+
+The index stores float32 frame embeddings and versioned metadata, about 42 MiB per hour at 4 fps with 768 dimensions. It contains no source media, filenames or query text unless you put them in an ID. Use opaque IDs, control access to embeddings and delete stale indexes. Only process worker-controlled files. The caller manages asset permissions, paths and version checks.
+
+## Existing embeddings
+
+Use this path to reuse the editor's existing encoder. Pass a matrix of shape `[samples, dimensions]` and a query vector of shape `[dimensions]`. Each row represents a uniform sample starting at time zero. The worker normalizes vectors and builds the pooled index once.
+
+```python
+import numpy as np
+from prod.search import VideoIndex
+
+# Synthetic example with a matching five-second middle section
+frames = np.repeat([[0, 1], [1, 0], [0, 1]], 20, axis=0)
+index = VideoIndex(frames, asset_id="clip_17", asset_version=3, step_ms=250)
+result = index.search([1, 0])
+first = result["matches"][0]
+assert (first["start_ms"], first["end_ms"]) == (5000, 10000)
+```
+
+Set `step_ms` to the interval between samples. It must evenly divide 1,000 ms. Use `duration_ms` to trim a partial final sample to its exact end. Without it, a vector index uses the full final bin. File import checks the video duration with ffprobe and uses it when consistent with the last bin. Supply the source duration explicitly when the container metadata is unreliable. Time zero is the first decoded video frame. Apply the source offset when mapping to a larger timeline.
+
+## Results and controls
+
+The response contains `asset_id`, `asset_version`, `encoder`, `step_ms`, `duration_ms`, `mode` and `matches`. Each match follows this example from the synthetic input.
 
 ```json
 {
-  "matches": [
-    {
-      "asset_id": "clip_17",
-      "asset_version": 3,
-      "start_ms": 6250,
-      "end_ms": 7750,
-      "evidence": {"kind": "visual", "peak_ms": 7000},
-      "verify_ms": [[6000, 6500], [7500, 8000]]
-    }
-  ],
-  "next_cursor": null
+  "rank": 1,
+  "start_ms": 5000,
+  "end_ms": 10000,
+  "score": 1.0,
+  "evidence": {"kind": "visual", "peak_ms": 5000},
+  "verify_ms": [[4750, 5250], [9750, 10250]]
 }
 ```
 
-Start with three distinct matches per page. Offer continuation for requests such as “every clap.” A hard three-result limit could recover at most 66.7% of the 973 labeled CASTELLA validation occurrences, even if it ranked perfectly. Return an empty list when the evidence supports no match. Report missing media, stale versions or decode failures as errors.
+Times are source-relative integer milliseconds. Intervals include the start and exclude the end. The rank refers to the full list before preview spacing. The peak is the most similar sampled frame inside the interval. Each verification range extends one sample to either side of an edge, clipped to the source. Inspect the original footage before making a cut. A millisecond timestamp can still be several seconds from the intended edit.
 
-**Verify.** Use the original file to inspect flagged edges at native resolution. At 4 fps, independent samples are 250 ms apart. A short change can fall entirely between them. Try one frame on either side of each edge before escalating to a short clip. Keep any extra editing handles separate from the detected event.
+| Python option | CLI option | Default | Effect |
+|---|---|---|---|
+| `limit` | `--limit` | 3 | Maximum number of returned previews |
+| `min_gap_ms` | `--min-gap-ms` | 4000 | Minimum separation between all selected midpoints. Set to zero to see the unspaced ranking. |
+| `mode` | `--mode` | `fixed` | Use five-second windows or select `multi` for variable lengths |
+| `min_score` | `--min-score` | None | Omit lower scores. An empty list is possible with a threshold. |
 
-Keep the eventual inference code independent of experiment dependencies. Store any learned weights as separate model files.
+The fixed mode ranks five-second windows by cosine similarity to the pooled frame vectors. It advances one second at a time and includes the last full window. A shorter video yields one interval. The optional multi-scale mode scores 2, 3, 5, 8, 12, 16 and 24 second intervals using standardized frame similarities and the study's visual duration penalty. The scores have different scales. Neither mode estimates a probability. Without a threshold, even an unrelated query produces candidates. Calibrate rejection on representative footage before relying on it.
+
+## Optional preview spacing
+
+The default search keeps the top hit, then scans the full ranking for alternatives at least four seconds from each selected midpoint. Fewer than three may qualify. Spacing changes the alternatives and preserves the first interval. For repeated events, iterate over `index.ranked(query_vector)` to keep every candidate.
+
+If another service already produces ranked intervals, the standalone helper applies the same rule without re-encoding or reranking.
+
+```python
+from prod.intervals import Hit, preview_ranks
+
+hits = [Hit(0, 5000, 0.94), Hit(1000, 6000, 0.93), Hit(4000, 9000, 0.85)]
+assert preview_ranks(hits) == [1, 3]
+```
 
 ## Compact intervals
 
-[intervals.py](intervals.py) is an optional standard-library helper for a ranked list within **one asset and version**. The enclosing response carries identity, version, pagination and any verification metadata separately. The worker still decides which candidates to retrieve. This helper keeps their order and all supplied scores. It does not infer boundaries or deploy a service.
+Pass a short page of ranked hits from one asset version to the optional [interval helper](intervals.py). Keep asset identity and version in the enclosing response.
 
 ```python
 from prod.intervals import Hit, link_overlaps, pack, unpack
@@ -45,21 +123,4 @@ assert unpack(payload) == rows
 [[6250,7750,0.84],[6000,8250,0.81,1],[32000,33500,0.7]]
 ```
 
-Explain this row format once in the tool definition. Each row gives start milliseconds, end milliseconds and score. A fourth number points to the one-based rank of an earlier related result on the same page. Use the same half-open time convention as the index. Keep every occurrence visible. A link suggests overlap and leaves the decision about duplicates to the caller.
-
-`link_overlaps` returns a copy and recomputes links from scratch. It compares each candidate against earlier group leaders and links it to the greatest overlap covering at least 25% of the shorter span. Ties go to the earliest leader. This quadratic step is intended for short ranked lists. Pass `hits` directly to `pack` when links are unnecessary.
-
-The [response benchmark](../experiments/refine/README.md#repeated-events-and-the-agent-response) compares token counts and event coverage. The helper has no third-party dependencies and has not been connected to the running editor.
-
-## Optional preview spacing
-
-For a single-moment query, keep the top hit and try two alternatives with midpoints at least four seconds apart. Run this on the full score-ordered list **within one asset version** before truncating it for display. The helper returns one-based ranks so the original list, scores and overlap links remain intact.
-
-```python
-from prod.intervals import Hit, preview_ranks
-
-hits = [Hit(0, 5000, 0.94), Hit(1000, 6000, 0.93), Hit(4000, 9000, 0.85)]
-preview = preview_ranks(hits)  # [1, 3]
-```
-
-The [matched experiment](../experiments/retrieve/README.md) found more correct moments among the first three options. Those options covered more footage. Up to three ranks are returned, and fewer can qualify. For requests seeking every occurrence, keep the entire list available. This is an opt-in utility. The running editor has not been changed.
+Each row contains start milliseconds, end milliseconds and score. The optional fourth number points to an earlier one-based rank on the same page. The helper links each hit to the earlier group leader with the greatest overlap covering at least 25% of the shorter interval. Ties favor the earliest leader. This comparison is quadratic in page length. Use `pack(hits)` alone when links are unnecessary. The [response study](../experiments/refine/README.md#repeated-events-and-the-agent-response) measures token use and coverage.

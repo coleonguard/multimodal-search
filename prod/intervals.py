@@ -7,6 +7,7 @@ an earlier rank. No candidate is removed and the score is never rounded here.
 
 import json
 import math
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, replace
 
 
@@ -86,7 +87,7 @@ def unpack(payload: str) -> list[Hit]:
 
 
 def preview_ranks(
-    hits: list[Hit], limit: int = 3, min_gap_ms: int = 4_000
+    hits: Iterable[Hit], limit: int = 3, min_gap_ms: int = 4_000
 ) -> list[int]:
     """Return one-based ranks to preview within one asset, leaving all hits intact.
 
@@ -94,18 +95,24 @@ def preview_ranks(
     must clear the midpoint gap to every earlier choice. IDs and overlap links
     continue to refer to the original ranking.
     """
+    return [rank for rank, _ in previews(hits, limit, min_gap_ms)]
+
+
+def previews(
+    hits: Iterable[Hit], limit: int = 3, min_gap_ms: int = 4_000
+) -> Iterator[tuple[int, Hit]]:
+    """Yield original ranks and hits, stopping once the requested page is full."""
     if type(limit) is not int or limit < 1:
         raise ValueError("Expected a positive integer preview limit")
     if type(min_gap_ms) is not int or min_gap_ms < 0:
         raise ValueError("Expected a nonnegative integer gap in milliseconds")
-    ranks, centers = [], []
+    centers = []
     for rank, hit in enumerate(hits, 1):
         _validate(hit, rank)
         # Doubled midpoint keeps half-millisecond positions exact.
         center = hit.start_ms + hit.end_ms
         if all(abs(center - other) >= 2 * min_gap_ms for other in centers):
-            ranks.append(rank)
+            yield rank, hit
             centers.append(center)
-            if len(ranks) == limit:
+            if len(centers) == limit:
                 break
-    return ranks

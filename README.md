@@ -1,10 +1,10 @@
 # Multimodal Search
 
-Find a moment in a video from a text description. This project evaluates how often search methods find the requested event and how precisely they estimate its start and end times. The included Python helper selects distinct previews for a video editor while preserving the original ranking and media.
+Find a moment in a video from a text description. The Python worker indexes local footage once and returns ranked previews with start and end times, a peak frame and small regions to verify at each edge. It can also search frame vectors from an existing index.
 
-[Python helper](prod/intervals.py) · [See an example](#preview-example) · [Run the helper](#run-the-preview-helper) · [Compare methods](#benchmark) · [Inspect the data](#training-and-test-data) · [Reproduce the results](#reproduce-the-results)
+[Python worker](prod/) · [See an example](#preview-example) · [Run the worker](#run-the-worker) · [Compare methods](#benchmark) · [Inspect the data](#training-and-test-data) · [Reproduce the results](#reproduce-the-results)
 
-The experiments cover visual search within a known source video. The [proposed worker interface](prod/README.md) describes how an editor could use the results. Cross-file search, audio retrieval, on-screen text and verification by the editing agent remain separate evaluation tasks.
+The worker searches one known video at a time. Use its results to inspect candidate cuts against the source. Cross-file search, audio retrieval, on-screen text and verification by the editing agent remain separate evaluation tasks.
 
 ## Preview example
 
@@ -14,7 +14,21 @@ Five-second windows that start one second apart share four seconds of footage. A
 
 In this example, the shaded region marks the labeled event from **8.00 to 16.10 seconds**. Each dot marks the midpoint of a returned window. The first preview starts at 17 seconds in both rows. Spacing the alternatives places the second midpoint at 15.5 seconds and the third at 8.5 seconds. The three previews cover 14 seconds of distinct footage, up from seven.
 
-## Run the preview helper
+## Run the worker
+
+Use Python 3.12 with FFmpeg and ffprobe on the worker's path. Run these commands from the directory containing [prod/](prod/). The model setup downloads the pinned ONNX files and tokenizer once. Indexing and search run locally.
+
+```sh
+python -m pip install -r prod/requirements.txt
+python -m prod models
+mkdir -p data
+python -m prod index clip.mp4 data/clip_17.v3.npz --asset-id clip_17 --asset-version 3
+python -m prod search data/clip_17.v3.npz "someone opens the door"
+```
+
+For a service, [reuse the encoder and index in Python](prod/README.md#python-worker). If you already have frame and query embeddings, [use the NumPy interface](prod/README.md#existing-embeddings) to skip model setup and decoding.
+
+### Run the preview helper
 
 Run this example from the repository root with Python 3.12. The [helper](prod/intervals.py) uses only the standard library. The example uses the windows above with illustrative scores.
 
@@ -43,7 +57,7 @@ The helper returns one-based ranks into the input list. It keeps the first resul
 2. **Rank windows.** The [baseline search](experiments/retrieve/rank.py) averages 20 consecutive frame vectors per five-second window. It ranks windows by cosine similarity to the text query. The main comparison advances one second at a time.
 3. **Select previews or estimate boundaries.** Preview spacing changes which alternatives the editor sees. The multi-scale method scores intervals from 2 to 24 seconds. The [learned ranker](experiments/retrieve/learned.py) also uses evidence near each boundary and estimates of event position and duration from the query.
 
-The preview helper accepts results from an existing index. The research pipeline for encoding and ranking videos lives under [experiments/retrieve/](experiments/retrieve/).
+The [worker](prod/search.py) implements spaced five-second previews by default and the visual multi-scale rule as an option. The learned ranker, text priors and InternVideo2 comparison remain in [experiments/retrieve/](experiments/retrieve/).
 
 ## Benchmark
 
