@@ -2,9 +2,23 @@
 
 Find a moment in a video from a text description. The Python worker indexes local footage once and returns ranked previews with start and end times, a peak frame and small regions to verify at each edge. It can also search frame vectors from an existing index.
 
-[Python worker](prod/) · [See an example](#preview-example) · [Run the worker](#run-the-worker) · [Compare methods](#benchmark) · [Inspect the data](#training-and-test-data) · [Reproduce the results](#reproduce-the-results)
+[Choose a model](#choose-a-model) · [Python worker](prod/) · [See an example](#preview-example) · [Run the worker](#run-the-worker) · [Compare methods](#benchmark) · [Inspect the data](#training-and-test-data) · [Reproduce the results](#reproduce-the-results)
 
 The worker searches one known video at a time. Use its results to inspect candidate cuts against the source. Cross-file search, audio retrieval, on-screen text and verification by the editing agent remain separate evaluation tasks.
+
+## Choose a model
+
+**For a commercial worker, pass `--profile commercial` or `profile="commercial"` on every search.** Profiles change how the worker ranks candidate intervals. Both use the same saved frame index.
+
+| Option | Python | Model and training data | Use |
+|---|---|---|---|
+| [Commercial Multi](prod/rankers/commercial/) | `profile="commercial"` | [`multi-breakfast-fineart-v1`](prod/rankers/commercial/multi.json) · Breakfast Actions visual features and timings, FineART subtask durations | Both sources use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Include the [attribution](prod/rankers/commercial/README.md). |
+| [Research Multi](prod/rankers/research/) | `profile="research"` | [`multi-charades-v1`](prod/rankers/research/multi.json) · original Charades-STA calibration | [Research and evaluation](prod/rankers/research/CHARADES-LICENSE.txt). Existing `mode="multi"` calls without a profile keep this behavior. |
+| Fixed, default | `mode="fixed"` | Five-second cosine search, no fitted interval weights | No ranker files needed. |
+
+The optional [EmbeddingGemma 2 encoder](https://huggingface.co/onnx-community/embeddinggemma-2-ONNX/tree/daa72c51243991dfcaf9f9137d2c573d8f7790c0) is shared and unchanged under Apache 2.0. The commercial profile covers the data used for **interval ranking**. Its provenance does not extend to the encoder's pretraining corpus, other experiments or user footage.
+
+[Production configuration](prod/README.md#ranker-profiles) · [Commercial training and held-out results](experiments/commercial/) · [Original research benchmark](#benchmark)
 
 ## Preview example
 
@@ -23,7 +37,7 @@ python -m pip install -r prod/requirements.txt
 python -m prod models
 mkdir -p data
 python -m prod index clip.mp4 data/clip_17.v3.npz --asset-id clip_17 --asset-version 3
-python -m prod search data/clip_17.v3.npz "someone opens the door"
+python -m prod search data/clip_17.v3.npz "someone opens the door" --profile commercial
 ```
 
 For a service, [reuse the encoder and index in Python](prod/README.md#python-worker). If you already have frame and query embeddings, [use the NumPy interface](prod/README.md#existing-embeddings) to skip model setup and decoding.
@@ -57,9 +71,17 @@ The helper returns one-based ranks into the input list. It keeps the first resul
 2. **Rank windows.** The [baseline search](experiments/retrieve/rank.py) averages 20 consecutive frame vectors per five-second window. It ranks windows by cosine similarity to the text query. The main comparison advances one second at a time.
 3. **Select previews or estimate boundaries.** Preview spacing changes which alternatives the editor sees. The multi-scale method scores intervals from 2 to 24 seconds. The [learned ranker](experiments/retrieve/learned.py) also uses evidence near each boundary and estimates of event position and duration from the query.
 
-The [worker](prod/search.py) implements spaced five-second previews by default and the visual multi-scale rule as an option. The learned ranker, text priors and InternVideo2 comparison remain in [experiments/retrieve/](experiments/retrieve/).
+The [worker](prod/search.py) implements spaced five-second previews and the two visual Multi profiles above. The boosted ranker, text priors and InternVideo2 projection in the historical study remain [research experiments](experiments/retrieve/).
+
+## Commercial ranker evaluation
+
+On [364 held-out action queries](experiments/commercial/results.json) from 92 Breakfast recordings and 13 unseen participants, Commercial Multi returned 115 first intervals with at least 50% temporal intersection over union, versus 97 for Research Multi. Top-three midpoint hits were 254 versus 255. Both edges landed within one second in 7 versus 13 cases.
+
+This test used action examples from other people as queries against reduced visual features. It measures interval ranking on long recordings. It cannot predict end-to-end text search accuracy. See [the full comparison, timing errors and limitations](experiments/commercial/README.md).
 
 ## Benchmark
+
+**Historical research results.** The following tables report the original Charades-STA experiments. The commercial profile was fitted separately and does not inherit these scores.
 
 A **top-3 hit** means at least one of the first three preview midpoints falls inside the labeled event. A **first hit** applies the same test to the first result. A **span hit** requires the first interval to overlap the reference with a temporal intersection over union of at least 0.50.
 
@@ -101,6 +123,8 @@ Spacing the previews gained 83 top-3 hits and lost seven. The learned ranker red
 
 ## Training and test data
 
+The splits below belong to the historical research benchmark. See the [commercial split and data credits](experiments/commercial/README.md) for the current production option.
+
 | Charades-STA sample | Queries | Videos | Participants |
 |---|---:|---:|---:|
 | Training | 4,695 | 2,680 | 110 |
@@ -138,6 +162,8 @@ Each percentage below is the share of labeled intervals short enough to fit enti
 </details>
 
 ## Reproduce the results
+
+For Commercial Multi, follow the [independent retraining steps](experiments/commercial/README.md#reproduce). The training command reads only the pinned Breakfast and FineART files.
 
 The [retrieval study](experiments/retrieve/README.md#reproduce) lists the dependencies, data preparation, model downloads and scoring commands for Python 3.12 and FFmpeg. The [calibration record](experiments/retrieve/lock.json) contains the chosen settings and input checksums. The repository includes aggregate results and figures. Full inference requires the external video and feature archives.
 

@@ -1,0 +1,230 @@
+{
+  "train": {
+    "people": 26,
+    "recordings": 219,
+    "actions": 1112,
+    "queries": 827
+  },
+  "validation": {
+    "people": 13,
+    "recordings": 112,
+    "actions": 532,
+    "queries": 398
+  },
+  "excluded": [
+    "P18_cam01_P18_pancake.txt",
+    "P33_cam01_P33_juice.txt",
+    "P34_cam01_P34_coffee.txt",
+    "P34_cam01_P34_friedegg.txt",
+    "P34_cam01_P34_juice.txt",
+    "P34_cam01_P34_sandwich.txt",
+    "P34_cam01_P34_scrambledegg.txt",
+    "P35_cam01_P35_friedegg.txt",
+    "P35_cam01_P35_pancake.txt",
+    "P54_cam01_P54_pancake.txt"
+  ],
+  "fineart": {
+    "episodes": 381,
+    "subtasks": 6789
+  },
+  "median_seconds": {
+    "breakfast": 16.0,
+    "fineart": 8.599991
+  },
+  "sha256": "5207764ac9017d01ff14b0875dbc7ab72b22b4dc81ba9615b929a91848ecc8a8",
+  "queries_sha256": "49feac82cb270c82f3ba1ddb24f8287461169d13886ccc770926fae0d7dafb15",
+  "selected": {
+    "ridge": 0.03,
+    "validation_iou": 0.35145924,
+    "ranker": {
+      "id": "multi-breakfast-fineart-v1",
+      "profile": "commercial",
+      "center_s": 11.730296,
+      "alpha": 0.75,
+      "contrast": 0.05426087,
+      "penalty": 0.57101324
+    }
+  },
+  "trials": [
+    {
+      "ridge": 0.001,
+      "validation_iou": 0.31825195,
+      "ranker": {
+        "id": "multi-breakfast-fineart-v1",
+        "profile": "commercial",
+        "center_s": 11.730296,
+        "alpha": 0.0,
+        "contrast": 0.0,
+        "penalty": 0.95005832
+      }
+    },
+    {
+      "ridge": 0.03,
+      "validation_iou": 0.31578489,
+      "ranker": {
+        "id": "multi-breakfast-fineart-v1",
+        "profile": "commercial",
+        "center_s": 11.730296,
+        "alpha": 0.0,
+        "contrast": 0.0,
+        "penalty": 0.92454896
+      }
+    },
+    {
+      "ridge": 0.3,
+      "validation_iou": 0.28913938,
+      "ranker": {
+        "id": "multi-breakfast-fineart-v1",
+        "profile": "commercial",
+        "center_s": 11.730296,
+        "alpha": 0.0,
+        "contrast": 0.16209262,
+        "penalty": 0.71105663
+      }
+    },
+    {
+      "ridge": 0.001,
+      "validation_iou": 0.32864133,
+      "ranker": {
+        "id": "multi-breakfast-fineart-v1",
+        "profile": "commercial",
+        "center_s": 11.730296,
+        "alpha": 0.25,
+        "contrast": 0.0,
+        "penalty": 0.70946563
+      }
+    },
+    {
+      "ridge": 0.03,
+      "validation_iou": 0.32722593,
+      "ranker": {
+        "id": "multi-breakfast-fineart-v1",
+        "profile": "commercial",
+        "center_s": 11.730296,
+        "alpha": 0.25,
+        "contrast": 0.01539452,
+        "penalty": 0.70042548
+      }
+    },
+    {
+      "ridge": 0.3,
+      "validation_iou": 0.31196544,
+      "ranker": {
+        "id": "multi-breakfast-fineart-v1",
+        "profile": "commercial",
+        "center_s": 11.730296,
+        "alpha": 0.25,
+        "contrast": 0.20162663,
+        "penalty": 0.58985817
+      }
+    },
+    {
+      "ridge": 0.001,
+      "validation_iou": 0.33773188,
+      "ranker": {
+        "id": "multi-breakfast-fineart-v1",
+        "profile": "commercial",
+        "center_s": 11.730296,
+        "alpha": 0.5,
+        "contrast": 0.0,
+        "penalty": 0.60412865
+      }
+    },
+    {
+      "ridge": 0.03,
+      "validation_iou": 0.33756444,
+      "ranker": {
+        "id": "multi-breakfast-fineart-v1",
+        "profile": "commercial",
+        "center_s": 11.730296,
+        "alpha": 0.5,
+        "contrast": 0.04152257,
+        "penalty": 0.5975388
+      }
+    },
+    {
+      "ridge": 0.3,
+      "validation_iou": 0.33791041,
+      "ranker": {
+        "id": "multi-breakfast-fineart-v1",
+        "profile": "commercial",
+        "center_s": 11.730296,
+        "alpha": 0.5,
+        "contrast": 0.22020964,
+        "penalty": 0.53893646
+      }
+    },
+    {
+      "ridge": 0.001,
+      "validation_iou": 0.34917036,
+      "ranker": {
+        "id": "multi-breakfast-fineart-v1",
+        "profile": "commercial",
+        "center_s": 11.730296,
+        "alpha": 0.75,
+        "contrast": 0.00459901,
+        "penalty": 0.57736425
+      }
+    },
+    {
+      "ridge": 0.03,
+      "validation_iou": 0.35145924,
+      "ranker": {
+        "id": "multi-breakfast-fineart-v1",
+        "profile": "commercial",
+        "center_s": 11.730296,
+        "alpha": 0.75,
+        "contrast": 0.05426087,
+        "penalty": 0.57101324
+      }
+    },
+    {
+      "ridge": 0.3,
+      "validation_iou": 0.34177446,
+      "ranker": {
+        "id": "multi-breakfast-fineart-v1",
+        "profile": "commercial",
+        "center_s": 11.730296,
+        "alpha": 0.75,
+        "contrast": 0.22579012,
+        "penalty": 0.52578427
+      }
+    },
+    {
+      "ridge": 0.001,
+      "validation_iou": 0.35086032,
+      "ranker": {
+        "id": "multi-breakfast-fineart-v1",
+        "profile": "commercial",
+        "center_s": 11.730296,
+        "alpha": 1.0,
+        "contrast": 0.01711319,
+        "penalty": 0.60008853
+      }
+    },
+    {
+      "ridge": 0.03,
+      "validation_iou": 0.35040864,
+      "ranker": {
+        "id": "multi-breakfast-fineart-v1",
+        "profile": "commercial",
+        "center_s": 11.730296,
+        "alpha": 1.0,
+        "contrast": 0.05997649,
+        "penalty": 0.59201542
+      }
+    },
+    {
+      "ridge": 0.3,
+      "validation_iou": 0.33529542,
+      "ranker": {
+        "id": "multi-breakfast-fineart-v1",
+        "profile": "commercial",
+        "center_s": 11.730296,
+        "alpha": 1.0,
+        "contrast": 0.22266108,
+        "penalty": 0.53542756
+      }
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "sha256": "5207764ac9017d01ff14b0875dbc7ab72b22b4dc81ba9615b929a91848ecc8a8",
+  "test": {
+    "people": 13,
+    "recordings": 92,
+    "actions": 471,
+    "queries": 364
+  },
+  "excluded": [],
+  "profiles": {
+    "fixed": {
+      "queries": 364,
+      "top1": 171,
+      "top3": 255,
+      "span50": 40,
+      "mean_iou": 0.169482,
+      "mean_ms": 55162.0,
+      "p95_ms": 236260.0,
+      "both_1s": 4
+    },
+    "research": {
+      "queries": 364,
+      "top1": 181,
+      "top3": 255,
+      "span50": 97,
+      "mean_iou": 0.260018,
+      "mean_ms": 54745.3,
+      "p95_ms": 245573.3,
+      "both_1s": 13
+    },
+    "commercial": {
+      "queries": 364,
+      "top1": 181,
+      "top3": 254,
+      "span50": 115,
+      "mean_iou": 0.302645,
+      "mean_ms": 47238.7,
+      "p95_ms": 213563.3,
+      "both_1s": 7
+    }
+  },
+  "commercial_minus_research": {
+    "top3_pp": {
+      "change": -0.27473,
+      "ci_95": [
+        -2.29508,
+        2.04625
+      ]
+    },
+    "span50_pp": {
+      "change": 4.94505,
+      "ci_95": [
+        1.55232,
+        8.02678
+      ]
+    },
+    "mean_iou": {
+      "change": 0.04263,
+      "ci_95": [
+        0.02484,
+        0.05864
+      ]
+    },
+    "mean_ms": {
+      "change": -7506.63874,
+      "ci_95": [
+        -13005.47348,
+        -1858.87138
+      ]
+    },
+    "p95_ms": {
+      "change": -32010.0,
+      "ci_95": [
+        -88344.83333,
+        -600.0
+      ]
+    },
+    "both_1s_pp": {
+      "change": -1.64835,
+      "ci_95": [
+        -4.2043,
+        0.6978
+      ]
+    }
+  }
+}

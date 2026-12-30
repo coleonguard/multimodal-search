@@ -1,6 +1,28 @@
 # Multimodal search worker
 
-Search one video from a text query. Copy the `prod/` directory onto the worker's Python path and keep its name. The worker returns candidate intervals for an editor to verify against the source. It runs independently of the experiments and training data.
+Search one video from a text query. Keep the `prod/` package on the worker's Python path. For commercial builds, use the [commercial profile](#ranker-profiles) and include only its ranker directory. The worker returns candidate intervals for an editor to verify against the source. It runs independently of the experiments and training data.
+
+## Ranker profiles
+
+Use the same NPZ index for every option. Set `profile` on the search call, after indexing.
+
+| Search option | Model | Source and scope |
+|---|---|---|
+| `--profile commercial` | [`multi-breakfast-fineart-v1`](rankers/commercial/multi.json) | Multi fitted on Breakfast Actions and FineART. Keep the [CC BY 4.0 credits](rankers/commercial/README.md) with the model. |
+| `--profile research` | [`multi-charades-v1`](rankers/research/multi.json) | Original Multi calibration on Charades-STA. [Research and evaluation only](rankers/research/). |
+| No options or `--mode fixed` | Five-second pooling | Uses no calibrated ranker. |
+
+`--profile` implies `--mode multi`. For compatibility, `--mode multi` **without a profile selects research**. Combining a profile with `--mode fixed` raises an error. `Gemma.search`, `VideoIndex.search` and `VideoIndex.ranked` all accept `profile="commercial"` or `profile="research"`.
+
+For a commercial-only package, copy `prod/*.py`, `prod/requirements.txt` and the whole `prod/rankers/commercial/` directory into a fresh worker tree. Keep the directory names. The following example builds that tree from the repository root.
+
+```sh
+mkdir -p build/commercial/prod/rankers
+cp prod/*.py prod/requirements.txt build/commercial/prod/
+cp -R prod/rankers/commercial build/commercial/prod/rankers/
+```
+
+The [loader](ranking.py) reads only the requested JSON, verifies its SHA-256 before use and caches it per process. A missing or modified file raises an error. The worker never switches profiles on failure. Restart the process when replacing a model. The shared EmbeddingGemma 2 export is separately licensed under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). The [training report](../experiments/commercial/) covers the interval scorer.
 
 ## Search pipeline
 
@@ -17,7 +39,7 @@ flowchart TD
     load("Saved index") --> vectors("Frame vectors") --> mode{"Mode"}
     query("Text query") --> text("Query vector") --> mode
     mode --> fixed("Default · 5 s windows")
-    mode --> multi("Multi · 2–24 s windows")
+    mode --> multi("Multi · commercial or research")
   end
   subgraph review["3 · Review matches"]
     direction LR
@@ -61,7 +83,7 @@ python -m pip install -r prod/requirements.txt
 python -m prod models
 mkdir -p data
 python -m prod index clip.mp4 data/clip_17.v3.npz --asset-id clip_17 --asset-version 3
-python -m prod search data/clip_17.v3.npz "someone opens the door"
+python -m prod search data/clip_17.v3.npz "someone opens the door" --profile commercial
 ```
 
 Only the `models` command requests model files over the network. It downloads about 542 MB from the [pinned EmbeddingGemma 2 export](https://huggingface.co/onnx-community/embeddinggemma-2-ONNX/tree/daa72c51243991dfcaf9f9137d2c573d8f7790c0) and checks file sizes and SHA-256 digests against [models.py](models.py). Review the model terms before deployment. For an offline worker, run setup on a connected machine and copy `prod/models/` alongside the source. Keep the two ONNX graphs, their external tensor files and the tokenizer together. All three commands accept `--models PATH` for an existing cache.
@@ -84,7 +106,8 @@ index.save("data/clip_17.v3.npz")
 
 # Query worker, possibly on a separate machine
 index = VideoIndex.load("data/clip_17.v3.npz")
-result = model.search(index, "someone opens the door")
+result = model.search(index, "someone opens the door", profile="commercial")
+print(result["profile"], result["ranker_id"])
 for hit in result["matches"]:
     print(hit["start_ms"], hit["end_ms"], hit["evidence"]["peak_ms"])
 ```
@@ -113,7 +136,7 @@ Set `step_ms` to the interval between samples. It must evenly divide 1,000 ms. U
 
 ## Results and controls
 
-The response contains `asset_id`, `asset_version`, `encoder`, `step_ms`, `duration_ms`, `mode` and `matches`. Each match follows this example from the synthetic input.
+The response contains `asset_id`, `asset_version`, `encoder`, `step_ms`, `duration_ms`, `mode` and `matches`. Multi also returns `profile` and `ranker_id` so a caller can log which weights produced each result. The following fixed-mode match uses the synthetic input.
 
 ```json
 {
@@ -132,10 +155,11 @@ Times are source-relative integer milliseconds. Intervals include the start and 
 |---|---|---|---|
 | `limit` | `--limit` | 3 | Maximum number of returned previews |
 | `min_gap_ms` | `--min-gap-ms` | 4000 | Minimum separation between all selected midpoints. Set to zero to see the unspaced ranking. |
-| `mode` | `--mode` | `fixed` | Use five-second windows or select `multi` for variable lengths |
+| `mode` | `--mode` | `fixed` when no profile is given | Five-second or variable-length windows |
+| `profile` | `--profile` | Unset | Select `commercial` or `research`. Sets Multi mode. |
 | `min_score` | `--min-score` | None | Omit lower scores. An empty list is possible with a threshold. |
 
-The fixed mode ranks five-second windows by cosine similarity to the pooled frame vectors. It advances one second at a time and includes the last full window. A shorter video yields one interval. The optional multi-scale mode scores 2, 3, 5, 8, 12, 16 and 24 second intervals using standardized frame similarities and the study's visual duration penalty. The scores have different scales. Neither mode estimates a probability. Without a threshold, even an unrelated query produces candidates. Calibrate rejection on representative footage before relying on it.
+The fixed mode ranks five-second windows by cosine similarity to the pooled frame vectors. It advances one second at a time and includes the last full window. A shorter video yields one interval. Multi scores 2, 3, 5, 8, 12, 16 and 24 second intervals on the same one-second grid. It standardizes frame similarities within this query and video. The commercial model also discounts matches in the three seconds on either side. Its learned duration reference of 11.73 seconds is a preference. A sufficiently strong short or long match can win. The research profile uses an eight-second reference. Each profile has its own score scale, so retune `min_score` when switching. Scores do not estimate probabilities. Without a threshold, even an unrelated query produces candidates. Calibrate rejection on representative footage before relying on it.
 
 ## Optional preview spacing
 

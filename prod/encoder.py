@@ -192,7 +192,8 @@ class Gemma:
             duration_ms=duration_ms,
         )
 
-    def search(self, index, query, **options):
+    def search(self, index, query, *, profile=None, **options):
+        """Select a Multi profile per request without changing the frame index."""
         if index.encoder != ENCODER_ID:
             raise ValueError("This index requires its original query encoder")
-        return index.search(self.text(query), **options)
+        return index.search(self.text(query), profile=profile, **options)

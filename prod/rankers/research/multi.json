@@ -1,0 +1,8 @@
+{
+  "id": "multi-charades-v1",
+  "profile": "research",
+  "center_s": 8.0,
+  "alpha": 0.5,
+  "contrast": 0.0,
+  "penalty": 0.5
+}

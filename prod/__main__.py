@@ -31,11 +31,22 @@ def main():
     )
     search.add_argument("index", type=Path)
     search.add_argument("query")
-    search.add_argument("--mode", choices=["fixed", "multi"], default="fixed")
+    search.add_argument(
+        "--mode",
+        choices=["fixed", "multi"],
+        help="Default: fixed unless a profile is provided",
+    )
+    search.add_argument(
+        "--profile",
+        choices=["commercial", "research"],
+        help="Choose a Multi ranker. Bare --mode multi keeps the research profile.",
+    )
     search.add_argument("--limit", type=int, default=3)
     search.add_argument("--min-gap-ms", type=int, default=4000)
     search.add_argument("--min-score", type=float)
     args = parser.parse_args()
+    if args.action == "search" and args.mode == "fixed" and args.profile:
+        parser.error("--profile requires multi mode. Omit --mode fixed.")
     try:
         if args.action == "models":
             models.install(args.models)
@@ -70,6 +81,7 @@ def main():
                 VideoIndex.load(args.index),
                 args.query,
                 mode=args.mode,
+                profile=args.profile,
                 limit=args.limit,
                 min_gap_ms=args.min_gap_ms,
                 min_score=args.min_score,
