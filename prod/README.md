@@ -2,6 +2,50 @@
 
 Search one video from a text query. Copy the `prod/` directory onto the worker's Python path and keep its name. The worker returns candidate intervals for an editor to verify against the source. It runs independently of the experiments and training data.
 
+## Search pipeline
+
+The worker decodes the video once per asset version. Each search embeds the query text and compares it with the indexed footage. The editor uses the original video to verify the suggested cuts.
+
+```mermaid
+flowchart TD
+  subgraph ingest["1 · Index once"]
+    direction LR
+    video("Source video") --> sample("Sample at 4 fps") --> frames("Embed each frame") --> index[("NPZ index")]
+  end
+  subgraph search["2 · Score intervals"]
+    direction LR
+    load("Saved index") --> vectors("Frame vectors") --> mode{"Mode"}
+    query("Text query") --> text("Query vector") --> mode
+    mode --> fixed("Default · 5 s windows")
+    mode --> multi("Multi · 2–24 s windows")
+  end
+  subgraph review["3 · Review matches"]
+    direction LR
+    rank("Rank by score") --> pick("Pick up to 3 previews") --> output("Return JSON") -.-> editor("Verify in editor")
+  end
+  ingest --> search --> review
+
+  classDef input fill:#133D5D,stroke:#133D5D,color:#fff
+  classDef data fill:#007769,stroke:#007769,color:#fff
+  classDef step fill:#EEF4FA,stroke:#86A3BA,color:#123551
+  classDef main fill:#E1F6F1,stroke:#3D9D8E,color:#075C52
+  classDef phase fill:#F9FCFE,stroke:#A6BFCF,color:#123551
+  class video,query,editor input
+  class index,output data
+  class sample,frames,vectors,text,mode,multi,rank,pick step
+  class load,fixed main
+  class ingest,search,review phase
+  linkStyle default stroke:#58788E,stroke-width:1.5px
+```
+
+[Open the full-size PNG diagram](pipeline.png)
+
+1. **Index once.** [EmbeddingGemma 2](encoder.py) produces one vector per sampled frame. The NPZ file holds the vectors and versioned metadata. The source video stays out of the index.
+2. **Score intervals.** [VideoIndex](search.py) builds five-second windows in memory at one-second steps when the index is created or loaded. By default it ranks them by cosine similarity to the query. The optional `multi` mode scores several lengths using individual frame similarities.
+3. **Review matches.** The [preview selector](intervals.py) keeps the best interval and adds up to two alternatives. By default all selected midpoints are at least four seconds apart. The [JSON response](#results-and-controls) gives the editor each interval’s bounds, score, peak frame time and two short ranges to inspect.
+
+### Entry points
+
 | Input you already have | Entry point | Runtime |
 |---|---|---|
 | Local video and text | [Gemma.index and Gemma.search](encoder.py) | FFmpeg, ffprobe, NumPy, ONNX Runtime and tokenizers |
