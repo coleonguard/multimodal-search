@@ -1,0 +1,37 @@
+{
+  "episode": 0,
+  "encoder": "embeddinggemma-2/daa72c51243991dfcaf9f9137d2c573d8f7790c0/image-70",
+  "duration_ms": 86567,
+  "profiles": {
+    "fixed": {
+      "queries": 7,
+      "top1": 0,
+      "top3": 0,
+      "span50": 0,
+      "mean_iou": 0.0,
+      "mean_ms": 51316.7,
+      "p95_ms": 79106.7,
+      "both_1s": 0
+    },
+    "research": {
+      "queries": 7,
+      "top1": 0,
+      "top3": 1,
+      "span50": 0,
+      "mean_iou": 0.027397,
+      "mean_ms": 33645.2,
+      "p95_ms": 55410.0,
+      "both_1s": 0
+    },
+    "commercial": {
+      "queries": 7,
+      "top1": 0,
+      "top3": 2,
+      "span50": 0,
+      "mean_iou": 0.041308,
+      "mean_ms": 40788.1,
+      "p95_ms": 58305.0,
+      "both_1s": 0
+    }
+  }
+}

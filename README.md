@@ -77,7 +77,9 @@ The [worker](prod/search.py) implements spaced five-second previews and the two 
 
 On [364 held-out action queries](experiments/commercial/results.json) from 92 Breakfast recordings and 13 unseen participants, Commercial Multi returned 115 first intervals with at least 50% temporal intersection over union, versus 97 for Research Multi. Top-three midpoint hits were 254 versus 255. Both edges landed within one second in 7 versus 13 cases.
 
-This test used action examples from other people as queries against reduced visual features. It measures interval ranking on long recordings. It cannot predict end-to-end text search accuracy. See [the full comparison, timing errors and limitations](experiments/commercial/README.md).
+This test used action examples from other people as queries against reduced visual features. It measures interval ranking on long recordings. See [the full comparison, timing errors and limitations](experiments/commercial/README.md).
+
+**Text search check.** On one [separate FineART video](experiments/commercial/README.md#end-to-end-check) with seven similar commands, Commercial Multi found 2/7 in the top three, Research Multi found 1/7 and fixed found 0/7. All three missed every first choice. Verify previews before editing, especially for repeated actions.
 
 ## Benchmark
 

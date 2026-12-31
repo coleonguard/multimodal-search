@@ -68,13 +68,22 @@ The trainer writes to `runs/commercial/` and leaves production untouched. The ev
 
 ## End-to-end check
 
-The optional check uses one held-out FineART episode with seven annotated commands. It encodes the complete overhead video and text with the production EmbeddingGemma 2 adapter and compares all profiles on that index. A single episode is an integration check. It cannot establish general text-to-video quality.
+[FineART episode 0](smoke.json) contains six similar candle-holder placements and a return to the home position. We encoded all 86.567 seconds of the overhead view at 4 Hz (347 frame vectors) and all seven human-written commands with the worker's pinned EmbeddingGemma 2 adapter. Each method searched the entire recording. The saved and in-memory indexes gave identical metrics.
+
+| Method | Top-3 hit | First hit | Span hit | Mean error | P95 error |
+|---|---:|---:|---:|---:|---:|
+| Fixed | 0/7 | 0/7 | 0/7 | 51,317 ms | 79,107 ms |
+| Research Multi | 1/7 | 0/7 | 0/7 | 33,645 ms | 55,410 ms |
+| Commercial Multi | 2/7 | 0/7 | 0/7 | 40,788 ms | 58,305 ms |
+
+The first three commands refer to distinct placements. Their peak frame similarities all occurred between 59.5 and 62.25 seconds, well after those actions. Changing window lengths left that retrieval error in place. One video can expose a failure mode but cannot establish general text-search quality. No parameters were adjusted after this check.
 
 ```sh
 python -m pip install -r prod/requirements.txt
 python -m prod models
 python -m experiments.commercial.data --download --smoke
 python -m experiments.commercial.evaluate --smoke prod/models
+diff -u experiments/commercial/smoke.json runs/commercial/smoke.json
 ```
 
 FFmpeg and ffprobe must be on the path. Source recordings, encoder weights and per-frame embeddings stay out of Git.
